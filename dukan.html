@@ -1,150 +1,150 @@
 <!doctype html>
-<html lang="ur" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>فکس دام کھاتہ</title>
+<title>Fix Daam Ledger</title>
 <meta name="theme-color" content="#0b3d2e">
 <link rel="manifest" href="dukan.webmanifest">
 <link rel="icon" href="favicon.png">
 <link rel="apple-touch-icon" href="icons/apple-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f3f1ea;--card:#fff;--ink:#17201c;--muted:#68736d;--line:#e3ded1;--brand:#0b3d2e;--brand2:#e6f0ea;--gold:#c9a227;--gold2:#fbf3d6;--red:#b3261e;--red2:#fde8e6;--green:#137a4b;--green2:#e3f4ea;--shadow:0 2px 10px rgba(0,0,0,.06)}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0f1412;--card:#18201c;--ink:#eef3f0;--muted:#9aa7a0;--line:#2a3430;--brand:#0b3d2e;--brand2:#16302a;--gold:#e0bd4a;--gold2:#33301c;--red:#ff8a80;--red2:#3a1f1d;--green:#5fd39b;--green2:#173326;--shadow:none}}
-:root[data-theme="dark"]{--bg:#0f1412;--card:#18201c;--ink:#eef3f0;--muted:#9aa7a0;--line:#2a3430;--brand:#0b3d2e;--brand2:#16302a;--gold:#e0bd4a;--gold2:#33301c;--red:#ff8a80;--red2:#3a1f1d;--green:#5fd39b;--green2:#173326;--shadow:none}
+:root{--bg:#f3f1ea;--card:#fff;--ink:#17201c;--muted:#68736d;--line:#e3ded1;--brand:#0b3d2e;--brand2:#e6f0ea;--gold:#c9a227;--gold2:#fbf3d6;--goldInk:#6b5000;--red:#b3261e;--red2:#fde8e6;--green:#137a4b;--green2:#e3f4ea;--shadow:0 2px 10px rgba(0,0,0,.06)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0f1412;--card:#18201c;--ink:#eef3f0;--muted:#9aa7a0;--line:#2a3430;--brand2:#16302a;--gold:#e0bd4a;--gold2:#33301c;--goldInk:#f0d37a;--red:#ff8a80;--red2:#3a1f1d;--green:#5fd39b;--green2:#173326;--shadow:none}}
+:root[data-theme="dark"]{--bg:#0f1412;--card:#18201c;--ink:#eef3f0;--muted:#9aa7a0;--line:#2a3430;--brand2:#16302a;--gold:#e0bd4a;--gold2:#33301c;--goldInk:#f0d37a;--red:#ff8a80;--red2:#3a1f1d;--green:#5fd39b;--green2:#173326;--shadow:none}
 *{box-sizing:border-box}
 html,body{margin:0;overflow-x:hidden}
-body{background:var(--bg);color:var(--ink);font-family:"Noto Naskh Arabic",system-ui,sans-serif;line-height:1.7;font-size:17px;padding-bottom:84px}
-button,input,select{font:inherit;color:inherit}
-.num{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
-header{background:linear-gradient(135deg,#0b3d2e,#145c45);color:#fff;padding:14px 16px 16px;position:relative}
-header h1{margin:0;font-size:26px;letter-spacing:.3px}
+body{background:var(--bg);color:var(--ink);font-family:Inter,"Noto Naskh Arabic",system-ui,sans-serif;line-height:1.55;font-size:16px;padding-bottom:84px}
+button,input,select,textarea{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums;unicode-bidi:isolate;direction:ltr}
+.ur{font-family:"Noto Naskh Arabic",Inter,sans-serif}
+header{background:linear-gradient(135deg,#0b3d2e,#145c45);color:#fff;padding:14px 16px 14px}
+header .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+header h1{margin:0;font-size:22px;font-weight:700;letter-spacing:.2px}
 header h1 span{color:var(--gold)}
-header .sub{opacity:.85;font-size:14px}
-header .today{position:absolute;left:16px;top:18px;font-size:13px;background:rgba(255,255,255,.12);padding:2px 10px;border-radius:20px}
-.wrap{max-width:680px;margin:0 auto;padding:12px 16px}
+header .date{font-size:13px;opacity:.85}
+#syncPill{font-size:12px;background:rgba(255,255,255,.14);padding:3px 10px;border-radius:20px;white-space:nowrap;cursor:pointer;border:0;color:#fff}
+#syncPill.err{background:#d93025}
+#syncPill.ok::before{content:"● ";color:#7be0a9}
+.wrap{max-width:720px;margin:0 auto;padding:12px 16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:var(--shadow)}
+h2{font-size:17px;margin:2px 0 10px;font-weight:700}
 .voice{display:flex;gap:10px;align-items:center}
-.mic{flex:0 0 64px;height:64px;border-radius:50%;border:0;background:radial-gradient(circle at 35% 30%,#f2d36b,var(--gold));color:#2a2105;font-size:28px;cursor:pointer;box-shadow:0 4px 14px rgba(201,162,39,.45)}
+.mic{flex:0 0 62px;height:62px;border-radius:50%;border:0;background:radial-gradient(circle at 35% 30%,#f2d36b,var(--gold));color:#2a2105;font-size:26px;cursor:pointer;box-shadow:0 4px 14px rgba(201,162,39,.45)}
 .mic.on{background:radial-gradient(circle at 35% 30%,#ff8a80,#d93025);color:#fff;animation:pulse 1.2s infinite}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(217,48,37,.5)}70%{box-shadow:0 0 0 14px rgba(217,48,37,0)}100%{box-shadow:0 0 0 0 rgba(217,48,37,0)}}
 .say{flex:1;min-width:0}
-.say textarea{width:100%;min-height:58px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--bg);font:inherit;color:inherit;resize:vertical}
+.say textarea{width:100%;min-height:56px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--bg);resize:vertical;font-family:"Noto Naskh Arabic",Inter,sans-serif;font-size:17px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.btn{border:0;border-radius:12px;padding:9px 16px;background:var(--brand);color:#fff;cursor:pointer;font-weight:600}
+.btn{border:0;border-radius:11px;padding:9px 16px;background:var(--brand);color:#fff;cursor:pointer;font-weight:600;font-size:15px;text-decoration:none;display:inline-block}
 .btn.gold{background:var(--gold);color:#2a2105}
 .btn.ghost{background:var(--brand2);color:var(--ink)}
 .btn.red{background:var(--red2);color:var(--red)}
-.btn.small{padding:4px 12px;font-size:15px;border-radius:10px}
-.hint{color:var(--muted);font-size:14px}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
-.chip{border:1px solid var(--line);background:var(--bg);border-radius:20px;padding:3px 12px;cursor:pointer;font-size:15px}
+.btn.small{padding:4px 11px;font-size:13px;border-radius:9px}
+.hint{color:var(--muted);font-size:13px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:20px;padding:3px 12px;cursor:pointer;font-size:14px}
 .chip.on{background:var(--brand);color:#fff;border-color:var(--brand)}
 .f{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.f label{display:flex;flex-direction:column;font-size:14px;color:var(--muted);min-width:0}
+.f label{display:flex;flex-direction:column;font-size:12px;color:var(--muted);font-weight:600;min-width:0;text-transform:uppercase;letter-spacing:.3px}
 .f label.full{grid-column:1/-1}
-.f input,.f select{width:100%;min-width:0;border:1px solid var(--line);border-radius:10px;padding:7px 10px;background:var(--bg);font-size:17px;color:var(--ink)}
+.f input,.f select,.inp{width:100%;min-width:0;border:1px solid var(--line);border-radius:10px;padding:7px 10px;background:var(--bg);font-size:16px;color:var(--ink);text-transform:none;letter-spacing:0;font-weight:400}
 .itemrow{display:grid;grid-template-columns:1.4fr 1fr 1fr 34px;gap:6px;margin-bottom:6px;align-items:end}
 .itemrow input{border:1px solid var(--line);border-radius:10px;padding:6px 8px;background:var(--bg);width:100%;min-width:0}
-.x{border:0;background:var(--red2);color:var(--red);border-radius:8px;height:36px;cursor:pointer}
+.itemrow.head span{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase}
+.x{border:0;background:var(--red2);color:var(--red);border-radius:8px;height:34px;min-width:34px;cursor:pointer}
 .result{margin:8px 0;padding:8px 12px;border-radius:12px;background:var(--green2);color:var(--green);font-weight:600}
-.result.warn{background:var(--gold2);color:#7a5c00}
-:root[data-theme="dark"] .result.warn{color:var(--gold)}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .result.warn{color:var(--gold)}}
+.result.warn{background:var(--gold2);color:var(--goldInk)}
 .tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
-.tile .t{font-size:14px;color:var(--muted)}
-.tile .v{font-size:24px;font-weight:700}
-.tile.big{grid-column:1/-1;background:linear-gradient(135deg,var(--brand),#145c45);color:#fff;border:0}
+.tile .t{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.3px}
+.tile .v{font-size:22px;font-weight:700}
+.tile.big{grid-column:1/-1;background:linear-gradient(135deg,#0b3d2e,#145c45);color:#fff;border:0}
 .tile.big .t{color:rgba(255,255,255,.8)}
 .tile.big .v{font-size:30px;color:var(--gold)}
 .pos{color:var(--green)}.neg{color:var(--red)}
-h2{font-size:19px;margin:4px 0 8px}
 .list .it{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 2px;border-bottom:1px solid var(--line)}
 .list .it:last-child{border-bottom:0}
 .it .l{min-width:0}
-.it .l b{display:block}
+.it .l b{display:block;font-weight:600}
 .it .l small{color:var(--muted)}
-.it .r{text-align:left;white-space:nowrap}
-.tag{display:inline-block;font-size:12px;padding:0 8px;border-radius:10px;margin-inline-start:6px;vertical-align:middle}
+.it .r{text-align:right;white-space:nowrap}
+.tag{display:inline-block;font-size:11px;padding:0 8px;border-radius:10px;margin-inline-start:6px;vertical-align:middle;font-weight:600;text-transform:uppercase;letter-spacing:.3px}
 .tag.sale{background:var(--green2);color:var(--green)}
 .tag.exp{background:var(--red2);color:var(--red)}
-.tag.debt{background:var(--gold2);color:#7a5c00}
-.tag.pay{background:var(--brand2);color:var(--brand)}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tag.debt{color:var(--gold)}:root:not([data-theme="light"]) .tag.pay{color:var(--green)}}
-:root[data-theme="dark"] .tag.debt{color:var(--gold)}:root[data-theme="dark"] .tag.pay{color:var(--green)}
+.tag.debt{background:var(--gold2);color:var(--goldInk)}
+.tag.pay{background:var(--brand2);color:var(--green)}
 .acc{cursor:pointer}
-.search{width:100%;border:1px solid var(--line);border-radius:12px;padding:9px 12px;background:var(--card);margin-bottom:10px;font-size:17px;color:var(--ink)}
+.search{width:100%;border:1px solid var(--line);border-radius:12px;padding:9px 12px;background:var(--card);font-size:16px;color:var(--ink)}
 nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:20}
-nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;font-size:14px;color:var(--muted);cursor:pointer;padding:2px 10px;border-radius:12px}
-nav button .i{font-size:22px;line-height:1.2}
-nav button.on{color:var(--brand);background:var(--brand2);font-weight:700}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) nav button.on{color:var(--gold)}}
-:root[data-theme="dark"] nav button.on{color:var(--gold)}
+nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;padding:2px 12px;border-radius:12px}
+nav button .i{font-size:21px;line-height:1.25}
+nav button.on{color:var(--green);background:var(--brand2)}
 .view{display:none}.view.on{display:block}
-.bal{font-size:34px;font-weight:700}
-.ktable{width:100%;border-collapse:collapse;font-size:16px}
-.ktable td,.ktable th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
-.ktable th{color:var(--muted);font-weight:600;font-size:14px}
-.ktable td.n{text-align:left}
-.banner{background:var(--gold2);border:1px solid var(--gold);border-radius:12px;padding:8px 12px;margin-bottom:12px;font-size:15px}
-#show{position:fixed;inset:0;background:#fff;color:#111;z-index:50;overflow:auto;padding:20px 18px 40px;display:none}
-#show.on{display:block}
-#show h1{font-size:30px;margin:0;color:#0b3d2e}
-#show .tot{font-size:40px;font-weight:700;color:#b3261e;margin:6px 0 14px}
-#show table{width:100%;border-collapse:collapse;font-size:22px}
+.bal{font-size:32px;font-weight:700}
+.ktable{width:100%;border-collapse:collapse;font-size:15px}
+.ktable td,.ktable th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.ktable th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase}
+.ktable td.n{text-align:right}
+.banner{background:var(--gold2);border:1px solid var(--gold);border-radius:12px;padding:8px 12px;margin-bottom:12px;font-size:14px;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.banner.red{background:var(--red2);border-color:var(--red);color:var(--red)}
+.overlay{position:fixed;inset:0;z-index:50;overflow:auto;display:none}
+.overlay.on{display:block}
+#show{background:#fff;color:#111;padding:20px 18px 40px}
+#show h1{font-size:28px;margin:0;color:#0b3d2e}
+#show .tot{font-size:36px;font-weight:700;color:#b3261e;margin:6px 0 14px}
+#show table{width:100%;border-collapse:collapse;font-size:20px}
 #show td{padding:8px 4px;border-bottom:1px solid #ddd}
-#show td.n{text-align:left}
-#toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#17201c;color:#fff;padding:8px 16px;border-radius:12px;z-index:40;display:none;align-items:center;gap:12px;max-width:92vw}
+#show td.n{text-align:right}
+#old{background:var(--bg);padding:0 0 40px}
+#old .bar{position:sticky;top:0;background:#6b5000;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px;z-index:2}
+#toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#17201c;color:#fff;padding:8px 16px;border-radius:12px;z-index:60;display:none;align-items:center;gap:12px;max-width:92vw;font-size:14px}
 #toast button{background:var(--gold);color:#2a2105;border:0;border-radius:8px;padding:2px 12px;cursor:pointer;font-weight:700}
 .hidden{display:none!important}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center}
 </style>
 </head>
 <body>
 <header>
-  <h1>فکس دام <span>کھاتہ</span></h1>
-  <div class="sub">بولیں، باقی حساب خود</div>
-  <div class="today num" id="todayLbl"></div>
+  <div class="top">
+    <div><h1>Fix Daam <span>Ledger</span></h1><div class="date num" id="todayLbl"></div></div>
+    <button id="syncPill" title="Sync">Sync off</button>
+  </div>
 </header>
 
 <div class="wrap">
-  <div id="backupBanner" class="banner hidden"></div>
+  <div id="banners"></div>
 
   <div class="card" id="voiceCard">
     <div class="voice">
-      <button class="mic" id="mic" title="بولیں" aria-label="mic">🎙</button>
-      <div class="say">
-        <textarea id="said" placeholder="مائیک دبا کر بولیں، یا یہاں لکھیں"></textarea>
-      </div>
+      <button class="mic" id="mic" title="Speak" aria-label="Speak">🎙</button>
+      <div class="say"><textarea id="said" dir="auto" placeholder="Tap the mic and speak, or type here"></textarea></div>
     </div>
     <div class="row" style="margin-top:8px">
-      <button class="btn" id="go">سمجھو</button>
-      <span class="hint" id="micHint">مثال: جوتا 500 کا تھا 600 میں بیچا</span>
+      <button class="btn" id="go">Add</button>
+      <span class="hint" id="micHint">Example: <span class="ur">جوتا 500 کا تھا 600 میں بیچا</span></span>
     </div>
     <div id="confirm" class="hidden" style="margin-top:12px">
       <div class="chips" id="typeChips"></div>
       <div id="form"></div>
       <div id="calc"></div>
       <div class="row" style="margin-top:8px">
-        <button class="btn gold" id="save">سیو کریں</button>
-        <button class="btn ghost" id="cancel">چھوڑیں</button>
+        <button class="btn gold" id="save">Save</button>
+        <button class="btn ghost" id="cancel">Cancel</button>
       </div>
     </div>
   </div>
 
   <section class="view on" id="v-today">
     <div class="tiles" id="todayTiles"></div>
-    <div class="card" style="margin-top:12px">
-      <h2>آج کی انٹریاں</h2>
-      <div class="list" id="todayList"></div>
-    </div>
+    <div class="card" style="margin-top:12px"><h2>Today's Entries</h2><div class="list" id="todayList"></div></div>
   </section>
 
   <section class="view" id="v-khata">
     <div id="accList">
-      <div class="row" style="margin-bottom:8px"><input class="search" id="accSearch" placeholder="گاہک کا نام ڈھونڈیں" style="flex:1;margin:0"><button class="btn ghost" id="newAcc">نیا کھاتہ</button></div>
+      <div class="row" style="margin-bottom:10px"><input class="search" id="accSearch" dir="auto" placeholder="Search customer" style="flex:1"><button class="btn ghost" id="newAcc">New Customer</button></div>
       <div class="card" id="accTotal"></div>
       <div class="card list" id="accs"></div>
     </div>
@@ -154,91 +154,139 @@ nav button.on{color:var(--brand);background:var(--brand2);font-weight:700}
   <section class="view" id="v-report">
     <div class="card">
       <div class="chips" id="rangeChips"></div>
-      <div class="f"><label>سے<input type="date" id="rFrom"></label><label>تک<input type="date" id="rTo"></label></div>
+      <div class="f"><label>From<input type="date" id="rFrom"></label><label>To<input type="date" id="rTo"></label></div>
     </div>
     <div class="tiles" id="repTiles"></div>
-    <div class="card" style="margin-top:12px"><h2>کون سی چیز کتنی بکی</h2><div class="list" id="repItems"></div></div>
-    <div class="card"><h2>سب انٹریاں</h2><div class="list" id="repList"></div></div>
+    <div class="card" style="margin-top:12px"><h2>Sales by Item</h2><div class="list" id="repItems"></div></div>
+    <div class="card"><h2>All Entries</h2><div class="list" id="repList"></div></div>
   </section>
 
   <section class="view" id="v-more">
     <div class="card">
-      <h2>بیک اپ</h2>
-      <p class="hint" style="margin-top:0">سارا حساب صرف اسی فون میں ہے۔ ہفتے میں ایک بار بیک اپ فائل ڈاؤن لوڈ کر کے واٹس ایپ پر خود کو بھیج دیں۔</p>
-      <div class="row"><button class="btn" id="exp">Backup ڈاؤن لوڈ کریں</button><button class="btn ghost" id="impBtn">Backup واپس لائیں</button><input type="file" id="imp" accept=".json,application/json" class="hidden"></div>
+      <h2>Sync (Phone + PC)</h2>
+      <div class="f">
+        <label class="full">Sync Link<input id="sUrl" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off"></label>
+        <label>Sync Password<input id="sPass" type="password" autocomplete="new-password"></label>
+        <label>Device Name<input id="sDev" placeholder="Shop Phone"></label>
+      </div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="sSave">Save &amp; Sync</button><button class="btn ghost" id="sNow">Sync Now</button><button class="btn red hidden" id="sForce">Replace Cloud Copy</button></div>
+      <div class="hint" id="sStatus" style="margin-top:6px"></div>
+      <div class="hint ur" dir="rtl" style="margin-top:4px">پاس ورڈ کہیں لکھ کر رکھیں۔ یہ بھول گیا تو گوگل ڈرائیو والی کاپیاں کوئی نہیں کھول سکے گا۔</div>
+    </div>
+    <div class="card">
+      <h2>Old Copies (Google Drive)</h2>
+      <div class="row"><button class="btn ghost" id="oldList">Show Old Copies</button></div>
+      <div class="list" id="oldDates" style="margin-top:8px"></div>
+    </div>
+    <div class="card">
+      <h2>Recycle Bin</h2>
+      <div class="list" id="bin"></div>
+    </div>
+    <div class="card">
+      <h2>Security PIN</h2>
+      <div class="hint" id="pinState"></div>
+      <div class="row" style="margin-top:8px"><button class="btn ghost" id="pinSet">Set PIN</button></div>
+    </div>
+    <div class="card">
+      <h2>Backup File</h2>
+      <div class="row"><button class="btn" id="exp">Download Backup</button><button class="btn ghost" id="impBtn">Restore Backup</button><input type="file" id="imp" accept=".json,application/json" class="hidden"></div>
       <div class="hint" id="lastBk" style="margin-top:6px"></div>
     </div>
     <div class="card">
-      <h2>چیزوں کے ریٹ</h2>
-      <p class="hint" style="margin-top:0">ہر بِکری سے ٹول ریٹ یاد رکھتا ہے۔ اگلی بار صرف بیچنے کی قیمت بولیں تو خرید ریٹ خود لگ جائے گا۔</p>
+      <h2>Item Rates</h2>
       <div class="list" id="items"></div>
     </div>
     <div class="card">
-      <h2>کیسے بولیں</h2>
-      <div class="list">
-        <div class="it"><div class="l"><b>بِکری</b><small>جوتا 500 کا تھا 600 میں بیچا</small></div></div>
-        <div class="it"><div class="l"><b>خرچہ</b><small>بجلی کا بل 2000 خرچہ</small></div></div>
-        <div class="it"><div class="l"><b>ادھار سامان</b><small>نعیم کے کھاتے میں بوٹ 600 کریم 150 صابن 80</small></div></div>
-        <div class="it"><div class="l"><b>نقد ادھار</b><small>عون نے 1000 قرض لیا</small></div></div>
-        <div class="it"><div class="l"><b>واپسی</b><small>نعیم نے 500 واپس کیے</small></div></div>
-        <div class="it"><div class="l"><b>کھاتہ دیکھنا</b><small>نعیم کا کھاتہ دکھاؤ</small></div></div>
+      <h2>Voice Examples</h2>
+      <div class="list ur" dir="rtl">
+        <div class="it"><div class="l"><b>Sale</b><small>جوتا 500 کا تھا 600 میں بیچا</small></div></div>
+        <div class="it"><div class="l"><b>Expense</b><small>بجلی کا بل 2000 خرچہ</small></div></div>
+        <div class="it"><div class="l"><b>Credit (goods)</b><small>نعیم کے کھاتے میں بوٹ 600 کریم 150 صابن 80</small></div></div>
+        <div class="it"><div class="l"><b>Credit (cash)</b><small>عون نے 1000 قرض لیا</small></div></div>
+        <div class="it"><div class="l"><b>Payment</b><small>نعیم نے 500 واپس کیے</small></div></div>
+        <div class="it"><div class="l"><b>Open Account</b><small>نعیم کا کھاتہ دکھاؤ</small></div></div>
       </div>
     </div>
   </section>
 </div>
 
 <nav>
-  <button data-v="today" class="on"><span class="i">📅</span>آج</button>
-  <button data-v="khata"><span class="i">📒</span>کھاتے</button>
-  <button data-v="report"><span class="i">📊</span>حساب</button>
-  <button data-v="more"><span class="i">⚙️</span>مزید</button>
+  <button data-v="today" class="on"><span class="i">📅</span>Today</button>
+  <button data-v="khata"><span class="i">📒</span>Customers</button>
+  <button data-v="report"><span class="i">📊</span>Reports</button>
+  <button data-v="more"><span class="i">⚙️</span>Settings</button>
 </nav>
 
-<div id="show"></div>
-<div id="toast"><span id="toastMsg"></span><button id="toastUndo">واپس لیں</button></div>
+<div id="show" class="overlay"></div>
+<div id="old" class="overlay"></div>
+<div id="toast"><span id="toastMsg"></span><button id="toastUndo">Undo</button></div>
 
 <script>
 (function(){
 "use strict";
-/* ---------- storage (this phone only) ---------- */
+/* ================= storage (this device) ================= */
 var KEY = "fd_data", BK = "fd_lastBackup";
-var DB = load();
-function blank(){ return { v:1, entries:[], accounts:{}, items:{} }; }
-function load(){
-  try{ var d = JSON.parse(localStorage.getItem(KEY) || "null"); return clean(d) || blank(); }catch(e){ return blank(); }
-}
-function persist(){ try{ localStorage.setItem(KEY, JSON.stringify(DB)); }catch(e){ alertMsg("فون میں جگہ نہیں، بیک اپ لے کر کچھ جگہ خالی کریں"); } }
+function lsGet(k, d){ try{ var v = localStorage.getItem(k); return v === null ? d : v; }catch(e){ return d; } }
+function lsSet(k, v){ try{ localStorage.setItem(k, v); return true; }catch(e){ return false; } }
+var DEV = lsGet("fd_dev", ""); if(!DEV){ DEV = "d" + Math.random().toString(36).slice(2, 10); lsSet("fd_dev", DEV); }
+function devName(){ return lsGet("fd_devName", "") || (/Android|iPhone|Mobile/i.test(navigator.userAgent) ? "Phone" : "PC"); }
+function blank(){ return { v:2, entries:[], accounts:{}, items:{} }; }
 var TYPES = { sale:1, exp:1, debt:1, pay:1 };
 function numOr0(x){ x = Number(x); return isFinite(x) ? Math.round(x * 100) / 100 : 0; }
 function str(x, n){ return (typeof x === "string" ? x : x == null ? "" : String(x)).slice(0, n || 80); }
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 function clean(d){
   if(!d || typeof d !== "object") return null;
-  var out = blank();
+  var out = blank(), seen = {};
   if(Array.isArray(d.entries)) d.entries.forEach(function(e){
     if(!e || !TYPES[e.t] || !/^\d{4}-\d\d-\d\d$/.test(e.d)) return;
-    out.entries.push({ id: str(e.id, 40) || uid(), t: e.t, d: e.d, ts: numOr0(e.ts), item: str(e.item), qty: numOr0(e.qty) || 1,
-      cost: numOr0(e.cost), price: numOr0(e.price), amt: numOr0(e.amt), acc: str(e.acc, 40), note: str(e.note, 120) });
+    var id = str(e.id, 40) || uid(); if(seen[id]) return; seen[id] = 1;
+    var ts = numOr0(e.ts);
+    out.entries.push({ id: id, t: e.t, d: e.d, ts: ts, ut: numOr0(e.ut) || ts, item: str(e.item), qty: numOr0(e.qty) || 1,
+      cost: numOr0(e.cost), price: numOr0(e.price), amt: numOr0(e.amt), acc: str(e.acc, 40), note: str(e.note, 120),
+      dev: str(e.dev, 40), del: numOr0(e.del), delBy: str(e.delBy, 40) });
   });
   if(d.accounts && typeof d.accounts === "object") Object.keys(d.accounts).forEach(function(k){
     var a = d.accounts[k]; if(!a || typeof a !== "object") return;
-    var id = str(k, 40); out.accounts[id] = { id: id, name: str(a.name, 40) || "بے نام", phone: str(a.phone, 20).replace(/[^\d+]/g, ""), created: numOr0(a.created) };
+    var id = str(k, 40);
+    out.accounts[id] = { id: id, name: str(a.name, 40) || "No name", phone: str(a.phone, 20).replace(/[^\d+]/g, ""), created: numOr0(a.created), ut: numOr0(a.ut) || numOr0(a.created), del: numOr0(a.del) };
   });
   if(d.items && typeof d.items === "object") Object.keys(d.items).forEach(function(k){
     var it = d.items[k]; if(!it || typeof it !== "object") return;
-    out.items[str(k, 40)] = { cost: numOr0(it.cost), price: numOr0(it.price) };
+    out.items[str(k, 40)] = { cost: numOr0(it.cost), price: numOr0(it.price), ut: numOr0(it.ut) };
   });
   return out;
 }
-function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function load(){ try{ return clean(JSON.parse(lsGet(KEY, "null"))) || blank(); }catch(e){ return blank(); } }
+var DB = load(), VER = 0;
+function persist(noSync){
+  if(!lsSet(KEY, JSON.stringify(DB))) toast("Phone storage is full. Download a backup.");
+  VER++; if(!noSync) scheduleSync();
+}
+function live(){ return DB.entries.filter(function(e){ return !e.del; }); }
+function liveAcc(id){ var a = DB.accounts[id]; return a && !a.del ? a : null; }
+function accIds(){ return Object.keys(DB.accounts).filter(function(id){ return !DB.accounts[id].del; }); }
 
-/* ---------- dates ---------- */
+/* ================= merge two copies: nothing is ever lost, the latest change wins ================= */
+function merge(a, b){
+  var out = blank(), m = {};
+  a.entries.concat(b.entries).forEach(function(e){ var x = m[e.id]; if(!x || e.ut > x.ut) m[e.id] = e; });
+  out.entries = Object.keys(m).map(function(k){ return m[k]; }).sort(function(x, y){ return x.d === y.d ? (x.ts - y.ts) || (x.id < y.id ? -1 : 1) : (x.d < y.d ? -1 : 1); });
+  [a.accounts, b.accounts].forEach(function(src){ Object.keys(src).forEach(function(k){ var x = out.accounts[k], y = src[k]; if(!x || y.ut > x.ut) out.accounts[k] = y; }); });
+  [a.items, b.items].forEach(function(src){ Object.keys(src).forEach(function(k){ var x = out.items[k], y = src[k]; if(!x || y.ut > x.ut) out.items[k] = y; }); });
+  return out;
+}
+function canon(d){ return JSON.stringify(merge(d, blank())); }
+
+/* ================= dates + money ================= */
 function ymd(dt){ dt = dt || new Date(); return dt.getFullYear() + "-" + ("0" + (dt.getMonth() + 1)).slice(-2) + "-" + ("0" + dt.getDate()).slice(-2); }
-var MONTHS = ["جنوری","فروری","مارچ","اپریل","مئی","جون","جولائی","اگست","ستمبر","اکتوبر","نومبر","دسمبر"];
-function nice(d){ var p = d.split("-"); return Number(p[2]) + " " + MONTHS[Number(p[1]) - 1] + " " + p[0]; }
-function addDays(d, n){ var p = d.split("-"); var dt = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]) + n); return ymd(dt); }
+var MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function nice(d){ var p = d.split("-"); return Number(p[2]) + " " + MON[Number(p[1]) - 1] + " " + p[0]; }
+function niceTime(t){ var dt = new Date(t); return nice(ymd(dt)) + ", " + ("0" + dt.getHours()).slice(-2) + ":" + ("0" + dt.getMinutes()).slice(-2); }
+function addDays(d, n){ var p = d.split("-"); return ymd(new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]) + n)); }
 function money(n){ n = Math.round(n * 100) / 100; return (n < 0 ? "-" : "") + Math.abs(n).toLocaleString("en-US"); }
 
-/* ---------- speech text -> numbers ---------- */
+/* ================= speech text -> numbers ================= */
 var UNITS = { "ایک":1,"دو":2,"تین":3,"چار":4,"پانچ":5,"چھ":6,"چھے":6,"چھہ":6,"سات":7,"آٹھ":8,"نو":9,"دس":10,"گیارہ":11,"بارہ":12,"تیرہ":13,"چودہ":14,"پندرہ":15,"سولہ":16,"سترہ":17,"اٹھارہ":18,"انیس":19,"بیس":20,"اکیس":21,"بائیس":22,"تئیس":23,"چوبیس":24,"پچیس":25,"چھبیس":26,"ستائیس":27,"اٹھائیس":28,"انتیس":29,"تیس":30,"پینتیس":35,"چالیس":40,"پینتالیس":45,"پچاس":50,"پچپن":55,"ساٹھ":60,"پینسٹھ":65,"ستر":70,"پچھتر":75,"اسی":80,"اسّی":80,"پچاسی":85,"نوے":90,"نبے":90,"پچانوے":95 };
 var MULT = { "سو":100, "ہزار":1000, "لاکھ":100000 };
 var FRAC = { "ڈیڑھ":1.5, "ڈھائی":2.5 };
@@ -250,7 +298,7 @@ function norm(t){
     .replace(/[۰-۹]/g, function(c){ return String(c.charCodeAt(0) - 0x06F0); })
     .replace(/[٠-٩]/g, function(c){ return String(c.charCodeAt(0) - 0x0660); })
     .replace(/(\d),(\d{3})/g, "$1$2")
-    .replace(/(\d)\s*(روپے|روپیہ|روپئے|روپیے|روپیا|rs\.?|Rs\.?)/gi, "$1 ")
+    .replace(/(\d)\s*(روپے|روپیہ|روپئے|روپیے|روپیا|rs\.?)/gi, "$1 ")
     .replace(/(\d)(?=[^\d\s.])/g, "$1 ").replace(/([^\d\s.])(?=\d)/g, "$1 ");
 }
 function tokenize(text){
@@ -259,25 +307,17 @@ function tokenize(text){
   function flush(){ if(cur !== null || total){ out.push({ n: total + (cur || 0) }); } cur = null; total = 0; half = 0; lastWasDigit = false; }
   for(var i = 0; i < raw.length; i++){
     var w = raw[i], nx = raw[i + 1] || "";
-    var isDigit = /^\d+(\.\d+)?$/.test(w);
-    if(isDigit){
-      if(cur !== null && !MULT[nx]) { flush(); }
-      else if(cur !== null && lastWasDigit) { flush(); }
+    if(/^\d+(\.\d+)?$/.test(w)){
+      if(cur !== null && (lastWasDigit || !MULT[nx])) flush();
       cur = (cur || 0) + Number(w); lastWasDigit = true; continue;
     }
-    /* "لکھ دو" = "write it", not the number 2 */
     if(w === "دو" && !MULT[nx] && (VERB_BEFORE_DO[raw[i - 1]] || !nx)){ flush(); out.push({ w: w }); continue; }
     if(w === "ساڑھے"){ half = 0.5; continue; }
     if(w === "پونے"){ half = -0.25; continue; }
     if(FRAC[w]){ if(cur !== null && lastWasDigit) flush(); cur = (cur || 0) + FRAC[w]; lastWasDigit = false; continue; }
-    if(UNITS[w] !== undefined){
-      if(cur !== null && lastWasDigit) flush();
-      cur = (cur || 0) + UNITS[w] + half; half = 0; lastWasDigit = false; continue;
-    }
+    if(UNITS[w] !== undefined){ if(cur !== null && lastWasDigit) flush(); cur = (cur || 0) + UNITS[w] + half; half = 0; lastWasDigit = false; continue; }
     if(MULT[w] && (cur !== null || total)){
-      var m = MULT[w];
-      if(m === 100){ cur = (cur || 1) * 100; }
-      else { total += (cur || 1) * m; cur = null; }
+      if(MULT[w] === 100) cur = (cur || 1) * 100; else { total += (cur || 1) * MULT[w]; cur = null; }
       lastWasDigit = false; continue;
     }
     flush(); out.push({ w: w });
@@ -286,26 +326,24 @@ function tokenize(text){
   return out;
 }
 
-/* ---------- understand one spoken line ---------- */
-var STOP = {"کا":1,"کی":1,"کے":1,"میں":1,"تھا":1,"تھی":1,"تھے":1,"ہے":1,"ہیں":1,"ہوا":1,"ہوئی":1,"ہوئے":1,"نے":1,"کو":1,"سے":1,"پر":1,"پہ":1,"اور":1,"آج":1,"یہ":1,"وہ":1,"لکھو":1,"لکھ":1,"لکھیں":1,"دو":1,"دیں":1,"کر":1,"کرو":1,"دیا":1,"دی":1,"دیے":1,"دئیے":1,"لیا":1,"لی":1,"لیے":1,"لئے":1,"کھاتے":1,"کھاتہ":1,"کھاتا":1,"قرض":1,"ادھار":1,"اُدھار":1,"روپے":1,"روپیہ":1,"والا":1,"والی":1,"والے":1,"جی":1,"بھئی":1,"ٹھیک":1,"اب":1,"پھر":1,"ایک":0,"بیچا":1,"بیچی":1,"بیچے":1,"بیچ":1,"سیل":1,"فروخت":1,"بکا":1,"بکی":1,"بکے":1,"خرید":1,"خریدا":1,"خریدی":1,"لاگت":1,"قیمت":1,"ریٹ":1,"کیا":1,"کیے":1,"گیا":1,"گئی":1,"گئے":1,"نام":1,"حساب":1,"جمع":1,"منافع":1,"فائدہ":1,"اس":1,"جو":1,"تو":1};
+/* ================= understand one spoken line ================= */
+var STOP = {"کا":1,"کی":1,"کے":1,"میں":1,"تھا":1,"تھی":1,"تھے":1,"ہے":1,"ہیں":1,"ہوا":1,"ہوئی":1,"ہوئے":1,"نے":1,"کو":1,"سے":1,"پر":1,"پہ":1,"اور":1,"آج":1,"یہ":1,"وہ":1,"لکھو":1,"لکھ":1,"لکھیں":1,"دو":1,"دیں":1,"کر":1,"کرو":1,"دیا":1,"دی":1,"دیے":1,"دئیے":1,"لیا":1,"لی":1,"لیے":1,"لئے":1,"کھاتے":1,"کھاتہ":1,"کھاتا":1,"قرض":1,"ادھار":1,"اُدھار":1,"روپے":1,"روپیہ":1,"والا":1,"والی":1,"والے":1,"جی":1,"بھئی":1,"ٹھیک":1,"اب":1,"پھر":1,"بیچا":1,"بیچی":1,"بیچے":1,"بیچ":1,"سیل":1,"فروخت":1,"بکا":1,"بکی":1,"بکے":1,"خرید":1,"خریدا":1,"خریدی":1,"لاگت":1,"قیمت":1,"ریٹ":1,"کیا":1,"کیے":1,"گیا":1,"گئی":1,"گئے":1,"نام":1,"حساب":1,"جمع":1,"منافع":1,"فائدہ":1,"اس":1,"جو":1,"تو":1};
 var SALE_W = /^(بیچا|بیچی|بیچے|بیچ|سیل|فروخت|بکا|بکی|بکے|بیچنے)$/;
 var COST_W = /^(خرید|خریدا|خریدی|خریدے|لاگت|لیا|لی|لائے|لایا|پڑا|پڑی)$/;
 var PAY_RE = /(واپس|ادا|ادائیگی|وصول|چکا|چکائے|چکایا|لوٹا|لوٹائے)/;
-var DEBT_RE = /(قرض|ادھار|اُدھار|کھاتے|کھاتہ|کھاتا|کھاتہ)/;
-var EXP_RE = /(خرچ|خرچہ|خرچا|بل|کرایہ|کرایا|تنخواہ|چائے پانی)/;
+var DEBT_RE = /(قرض|ادھار|اُدھار|کھاتے|کھاتہ|کھاتا)/;
+var EXP_RE = /(خرچ|خرچہ|خرچا|بل|کرایہ|کرایا|تنخواہ)/;
 var SHOW_RE = /(دکھاؤ|دکھائیں|دکھا|چیک|کھولو|کھولیں)/;
 var HONOR = /\s*(بھائی|صاحب|جی|صیب)$/;
-function nameKey(n){ return norm(n).replace(/\s+/g, " ").trim().replace(HONOR, "").replace(HONOR, "").trim(); }
+function nameKey(n){ return norm(n).replace(/\s+/g, " ").trim().replace(HONOR, "").replace(HONOR, "").trim().toLowerCase(); }
 function findAcc(name){
   var k = nameKey(name); if(!k) return null;
-  var ids = Object.keys(DB.accounts), hit = null, partial = [];
-  ids.forEach(function(id){ var ak = nameKey(DB.accounts[id].name); if(ak === k) hit = id; else if(ak.indexOf(k) === 0 || k.indexOf(ak) === 0) partial.push(id); });
-  if(hit) return hit;
-  return partial.length === 1 ? partial[0] : null;
+  var hit = null, partial = [];
+  accIds().forEach(function(id){ var ak = nameKey(DB.accounts[id].name); if(ak === k) hit = id; else if(ak.indexOf(k) === 0 || k.indexOf(ak) === 0) partial.push(id); });
+  return hit || (partial.length === 1 ? partial[0] : null);
 }
-function itemKey(s){ return nameKey(s); }
 function itemInfo(s){
-  var k = itemKey(s); if(!k) return null;
+  var k = nameKey(s); if(!k) return null;
   if(DB.items[k]) return DB.items[k];
   var alt = [k.replace(/ے$/, "ا"), k.replace(/ا$/, "ے"), k.replace(/یں$/, ""), k.replace(/وں$/, "")];
   for(var i = 0; i < alt.length; i++) if(DB.items[alt[i]]) return DB.items[alt[i]];
@@ -313,78 +351,61 @@ function itemInfo(s){
 }
 function wordsOf(toks, from, to){ var w = []; for(var i = from; i < to; i++) if(toks[i].w && STOP[toks[i].w] !== 1) w.push(toks[i].w); return w.join(" "); }
 function namePart(toks){
-  /* returns {name, end} : the person's name and where the rest starts */
-  for(var i = 1; i < toks.length; i++){
-    var w = toks[i].w, nx = toks[i + 1] && toks[i + 1].w;
-    if((w === "کے" || w === "کا" || w === "کی") && /^(کھاتے|کھاتہ|کھاتا|نام|حساب)$/.test(nx || "")) return grab(i, i + 2);
-  }
-  for(var j = 1; j < toks.length; j++) if(toks[j].w === "نے") return grab(j, j + 1);
-  for(var k = 1; k < toks.length; k++) if(toks[k].w === "کو") return grab(k, k + 1);
+  var i;
+  for(i = 1; i < toks.length; i++){ var w = toks[i].w, nx = toks[i + 1] && toks[i + 1].w; if((w === "کے" || w === "کا" || w === "کی") && /^(کھاتے|کھاتہ|کھاتا|نام|حساب)$/.test(nx || "")) return grab(i, i + 2); }
+  for(i = 1; i < toks.length; i++) if(toks[i].w === "نے") return grab(i, i + 1);
+  for(i = 1; i < toks.length; i++) if(toks[i].w === "کو") return grab(i, i + 1);
   return null;
   function grab(at, rest){
     var w = [];
-    for(var s = at - 1; s >= 0 && w.length < 3; s--){
-      if(toks[s].n !== undefined || STOP[toks[s].w] === 1 || /^(آج|اور|لکھو|یہ|کہ)$/.test(toks[s].w)) break;
-      w.unshift(toks[s].w);
-    }
-    if(!w.length) return null;
-    return { name: w.join(" "), from: at - w.length, end: rest };
+    for(var s = at - 1; s >= 0 && w.length < 3; s--){ if(toks[s].n !== undefined || STOP[toks[s].w] === 1 || /^(آج|اور|لکھو|یہ|کہ)$/.test(toks[s].w)) break; w.unshift(toks[s].w); }
+    return w.length ? { name: w.join(" "), from: at - w.length, end: rest } : null;
   }
 }
 function parse(text){
   var toks = tokenize(text), plain = norm(text);
   var nums = toks.filter(function(t){ return t.n !== undefined; }).map(function(t){ return t.n; });
   var np = namePart(toks);
-  if(np && SHOW_RE.test(plain) && !nums.length) return { t: "show", name: np.name, acc: findAcc(np.name) };
-  if(!np && SHOW_RE.test(plain) && !nums.length){
+  if(SHOW_RE.test(plain) && !nums.length){
+    if(np) return { t: "show", name: np.name, acc: findAcc(np.name) };
     var only = wordsOf(toks, 0, toks.length).replace(/\s*(دکھاؤ|دکھائیں|دکھا|چیک|کھولو|کھولیں)\s*/g, " ").trim();
     if(only) return { t: "show", name: only, acc: findAcc(only) };
   }
-  if(np && PAY_RE.test(plain) && !/(ادھار|اُدھار|قرض) (لیا|لی|لیے|دیا)/.test(plain.replace(/\d+/g, "").replace(/\s+/g, " "))){
+  if(np && PAY_RE.test(plain) && !/(ادھار|اُدھار|قرض) (لیا|لی|لیے|دیا)/.test(plain.replace(/\d+/g, "").replace(/\s+/g, " ")))
     return { t: "pay", name: np.name, acc: findAcc(np.name), amt: nums[0] || 0 };
-  }
-  if(np && (DEBT_RE.test(plain) || nums.length)){
-    if(!(EXP_RE.test(plain) && !DEBT_RE.test(plain))){
-      var rows = [], buf = [];
-      var startAt = np.end;
-      /* words written before the name ("بوٹ 600 نعیم کے کھاتے میں") also count */
-      var pre = toks.slice(0, np.from), post = toks.slice(startAt);
-      [pre, post].forEach(function(arr){
-        buf = [];
-        arr.forEach(function(t){
-          if(t.n !== undefined){ rows.push({ item: buf.join(" "), amt: t.n }); buf = []; }
-          else if(STOP[t.w] !== 1 && !/^(نقد|کیش)$/.test(t.w)) buf.push(t.w);
-        });
-        if(buf.length) rows.push({ item: buf.join(" "), amt: null });
+  if(np && (DEBT_RE.test(plain) || nums.length) && !(EXP_RE.test(plain) && !DEBT_RE.test(plain))){
+    var rows = [];
+    [toks.slice(0, np.from), toks.slice(np.end)].forEach(function(arr){
+      var buf = [];
+      arr.forEach(function(t){
+        if(t.n !== undefined){ rows.push({ item: buf.join(" "), amt: t.n }); buf = []; }
+        else if(STOP[t.w] !== 1 && !/^(نقد|کیش)$/.test(t.w)) buf.push(t.w);
       });
-      rows = rows.filter(function(r){ return r.item || r.amt; });
-      rows.forEach(function(r){
-        if(!r.item) r.item = /(قرض|ادھار|اُدھار|نقد|کیش)/.test(plain) && rows.length === 1 ? "نقد قرض" : "سامان";
-        var inf = itemInfo(r.item);
-        if(r.amt == null) r.amt = inf ? inf.price : 0;
-        r.cost = inf ? inf.cost : 0;
-      });
-      if(!rows.length) rows.push({ item: "سامان", amt: 0, cost: 0 });
-      return { t: "debt", name: np.name, acc: findAcc(np.name), rows: rows };
-    }
+      if(buf.length) rows.push({ item: buf.join(" "), amt: null });
+    });
+    rows = rows.filter(function(r){ return r.item || r.amt; });
+    rows.forEach(function(r){
+      if(!r.item) r.item = /(قرض|ادھار|اُدھار|نقد|کیش)/.test(plain) && rows.length === 1 ? "نقد قرض" : "سامان";
+      var inf = itemInfo(r.item);
+      if(r.amt == null) r.amt = inf ? inf.price : 0;
+      r.cost = inf ? inf.cost : 0;
+    });
+    if(!rows.length) rows.push({ item: "سامان", amt: 0, cost: 0 });
+    return { t: "debt", name: np.name, acc: findAcc(np.name), rows: rows };
   }
-  if(EXP_RE.test(plain)){
-    return { t: "exp", amt: nums[0] || 0, note: wordsOf(toks, 0, toks.length).replace(/(^|\s)(خرچ|خرچہ|خرچا)(?=\s|$)/g, " ").trim() || "خرچہ" };
-  }
-  /* sale */
-  var first = -1; for(var i = 0; i < toks.length; i++) if(toks[i].n !== undefined){ first = i; break; }
+  if(EXP_RE.test(plain)) return { t: "exp", amt: nums[0] || 0, note: wordsOf(toks, 0, toks.length).replace(/(^|\s)(خرچ|خرچہ|خرچا)(?=\s|$)/g, " ").trim() || "خرچہ" };
+  var first = -1, i;
+  for(i = 0; i < toks.length; i++) if(toks[i].n !== undefined){ first = i; break; }
   var item = wordsOf(toks, 0, first < 0 ? toks.length : first);
-  var numIdx = []; toks.forEach(function(t, i){ if(t.n !== undefined) numIdx.push(i); });
+  var numIdx = []; toks.forEach(function(t, ix){ if(t.n !== undefined) numIdx.push(ix); });
   var qty = 1;
   if(numIdx.length >= 3 && toks[numIdx[0]].n <= 50){ qty = toks[numIdx[0]].n; if(!item) item = wordsOf(toks, numIdx[0] + 1, numIdx[1]); numIdx.shift(); }
-  else if(numIdx.length === 2 && toks[numIdx[0]].n <= 20 && numIdx[0] < 2 && toks[numIdx[1]].n > 20 && !item){
-    qty = toks[numIdx[0]].n; item = wordsOf(toks, numIdx[0] + 1, numIdx[1]); numIdx.shift();
-  }
+  else if(numIdx.length === 2 && toks[numIdx[0]].n <= 20 && numIdx[0] < 2 && toks[numIdx[1]].n > 20 && !item){ qty = toks[numIdx[0]].n; item = wordsOf(toks, numIdx[0] + 1, numIdx[1]); numIdx.shift(); }
   var cost = null, price = null, rest = [];
   numIdx.forEach(function(ix){
-    var role = null;
-    for(var j = ix + 1; j < Math.min(toks.length, ix + 4); j++){ var w = toks[j].w; if(!w) break; if(SALE_W.test(w)) { role = "p"; break; } if(COST_W.test(w)) { role = "c"; break; } }
-    if(!role) for(var k = ix - 1; k >= Math.max(0, ix - 2); k--){ var w2 = toks[k].w; if(!w2) break; if(/^(خرید|لاگت)$/.test(w2)) { role = "c"; break; } if(/^(فروخت|سیل)$/.test(w2)) { role = "p"; break; } }
+    var role = null, j;
+    for(j = ix + 1; j < Math.min(toks.length, ix + 4); j++){ var w = toks[j].w; if(!w) break; if(SALE_W.test(w)){ role = "p"; break; } if(COST_W.test(w)){ role = "c"; break; } }
+    if(!role) for(j = ix - 1; j >= Math.max(0, ix - 2); j--){ var w2 = toks[j].w; if(!w2) break; if(/^(خرید|لاگت)$/.test(w2)){ role = "c"; break; } if(/^(فروخت|سیل)$/.test(w2)){ role = "p"; break; } }
     if(role === "p" && price === null) price = toks[ix].n; else if(role === "c" && cost === null) cost = toks[ix].n; else rest.push(toks[ix].n);
   });
   if(cost === null && price === null){ if(rest.length >= 2){ cost = rest[0]; price = rest[1]; } else if(rest.length === 1) price = rest[0]; }
@@ -396,7 +417,7 @@ function parse(text){
   return { t: "sale", item: item || "سامان", qty: qty, cost: cost || 0, price: price || 0 };
 }
 
-/* ---------- DOM helpers (never innerHTML with data) ---------- */
+/* ================= DOM helpers (data always as text, never as code) ================= */
 function $(id){ return document.getElementById(id); }
 function el(tag, props, kids){
   var e = document.createElement(tag);
@@ -411,182 +432,174 @@ function el(tag, props, kids){
 }
 function clear(e){ while(e.firstChild) e.removeChild(e.firstChild); return e; }
 function N(n){ return el("span", { cls: "num", text: money(n) }); }
+function U(s){ return el("bdi", { dir: "auto", text: s }); }
 
-/* ---------- toast with undo ---------- */
 var undoFn = null, toastT = null;
 function toast(msg, undo){
   $("toastMsg").textContent = msg; undoFn = undo || null;
   $("toastUndo").classList.toggle("hidden", !undo);
   $("toast").style.display = "flex"; clearTimeout(toastT);
-  toastT = setTimeout(function(){ $("toast").style.display = "none"; undoFn = null; }, undo ? 8000 : 2500);
+  toastT = setTimeout(function(){ $("toast").style.display = "none"; undoFn = null; }, undo ? 8000 : 2800);
 }
 $("toastUndo").addEventListener("click", function(){ if(undoFn){ undoFn(); undoFn = null; } $("toast").style.display = "none"; });
-function alertMsg(m){ toast(m); }
 
-/* ---------- confirm card ---------- */
-var P = null; /* current parsed draft */
-var TYPE_LBL = { sale: "بِکری", exp: "خرچہ", debt: "ادھار دیا", pay: "رقم واپس ملی" };
+/* ================= PIN (needed to delete or overwrite) ================= */
+async function sha(s){ var b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return Array.from(new Uint8Array(b)).map(function(x){ return ("0" + x.toString(16)).slice(-2); }).join(""); }
+async function askPin(why){
+  var h = lsGet("fd_pin", ""); if(!h) return true;
+  var p = prompt("Enter PIN to " + why); if(p === null) return false;
+  if(await sha("fdpin:" + p) === h) return true;
+  toast("Wrong PIN"); return false;
+}
+$("pinSet").addEventListener("click", async function(){
+  if(lsGet("fd_pin", "") && !(await askPin("change the PIN"))) return;
+  var a = prompt("New PIN (4 to 8 digits)"); if(a === null) return;
+  if(!/^\d{4,8}$/.test(a)){ toast("PIN must be 4 to 8 digits"); return; }
+  var b = prompt("Type the new PIN again"); if(b !== a){ toast("PINs do not match"); return; }
+  lsSet("fd_pin", await sha("fdpin:" + a)); renderMore(); toast("PIN saved");
+});
+
+/* ================= confirm card ================= */
+var P = null;
+var TYPE_LBL = { sale: "Sale", exp: "Expense", debt: "Credit", pay: "Payment" };
 function openConfirm(p){
-  if(p.t === "show"){ if(p.acc){ go("khata"); openAcc(p.acc); } else toast("یہ نام کھاتوں میں نہیں ملا"); return; }
+  if(p.t === "show"){ if(p.acc){ go("khata"); openAcc(p.acc); } else toast("Customer not found"); return; }
   P = p; $("confirm").classList.remove("hidden"); drawConfirm();
 }
 function drawConfirm(){
   var ch = clear($("typeChips"));
-  Object.keys(TYPE_LBL).forEach(function(t){
-    ch.appendChild(el("button", { cls: "chip" + (P.t === t ? " on" : ""), "data-t": t, text: TYPE_LBL[t], onclick: function(){ switchType(t); } }));
-  });
+  Object.keys(TYPE_LBL).forEach(function(t){ ch.appendChild(el("button", { cls: "chip" + (P.t === t ? " on" : ""), "data-t": t, text: TYPE_LBL[t], onclick: function(){ switchType(t); } })); });
   var f = clear($("form")), g = el("div", { cls: "f" });
-  function inp(lbl, key, type, full, obj){
-    obj = obj || P;
-    var i = el("input", { type: type || "text", value: obj[key] == null ? "" : obj[key], "data-k": key });
+  function inp(lbl, key, type, full){
+    var i = el("input", { type: type || "text", value: P[key] == null ? "" : P[key], "data-k": key, dir: "auto" });
     if(type === "number"){ i.setAttribute("inputmode", "decimal"); i.setAttribute("min", "0"); }
-    i.addEventListener("input", function(){ obj[key] = type === "number" ? numOr0(i.value) : i.value; calc(); });
-    g.appendChild(el("label", { cls: full ? "full" : "" }, [lbl, i])); return i;
+    i.addEventListener("input", function(){ P[key] = type === "number" ? numOr0(i.value) : i.value; calc(); });
+    g.appendChild(el("label", { cls: full ? "full" : "" }, [lbl, i]));
   }
   if(!P.d) P.d = ymd();
-  if(P.t === "sale"){
-    inp("چیز", "item", "text", true); inp("تعداد", "qty", "number"); inp("تاریخ", "d", "date");
-    inp("خرید ریٹ (ایک کا)", "cost", "number"); inp("بیچا (ایک کا)", "price", "number");
-  } else if(P.t === "exp"){
-    inp("کس چیز کا خرچہ", "note", "text", true); inp("رقم", "amt", "number"); inp("تاریخ", "d", "date");
-  } else {
-    accPicker(g); inp("تاریخ", "d", "date");
-    if(P.t === "pay") inp("رقم", "amt", "number");
-  }
+  if(P.t === "sale"){ inp("Item", "item", "text", true); inp("Qty", "qty", "number"); inp("Date", "d", "date"); inp("Cost (each)", "cost", "number"); inp("Sold for (each)", "price", "number"); }
+  else if(P.t === "exp"){ inp("Expense for", "note", "text", true); inp("Amount", "amt", "number"); inp("Date", "d", "date"); }
+  else { accPicker(g); inp("Date", "d", "date"); if(P.t === "pay") inp("Amount", "amt", "number"); }
   f.appendChild(g);
   if(P.t === "debt"){
     var box = el("div", { style: "margin-top:8px" });
-    box.appendChild(el("div", { cls: "itemrow hint" }, [el("span", { text: "چیز" }), el("span", { text: "رقم" }), el("span", { text: "خرید ریٹ" }), el("span")]));
+    box.appendChild(el("div", { cls: "itemrow head" }, [el("span", { text: "Item" }), el("span", { text: "Amount" }), el("span", { text: "Cost" }), el("span")]));
     P.rows.forEach(function(r, ix){
-      var a = el("input", { value: r.item, "data-k": "item" }), b = el("input", { type: "number", inputmode: "decimal", value: r.amt || "", "data-k": "amt" }), c = el("input", { type: "number", inputmode: "decimal", value: r.cost || "", "data-k": "cost", placeholder: "اختیاری" });
+      var a = el("input", { value: r.item, "data-k": "item", dir: "auto" }), b = el("input", { type: "number", inputmode: "decimal", value: r.amt || "", "data-k": "amt" }), c = el("input", { type: "number", inputmode: "decimal", value: r.cost || "", "data-k": "cost", placeholder: "optional" });
       a.addEventListener("input", function(){ r.item = a.value; }); b.addEventListener("input", function(){ r.amt = numOr0(b.value); calc(); }); c.addEventListener("input", function(){ r.cost = numOr0(c.value); });
-      box.appendChild(el("div", { cls: "itemrow" }, [a, b, c, el("button", { cls: "x", text: "✕", onclick: function(){ P.rows.splice(ix, 1); if(!P.rows.length) P.rows.push({ item: "سامان", amt: 0, cost: 0 }); drawConfirm(); } })]));
+      box.appendChild(el("div", { cls: "itemrow" }, [a, b, c, el("button", { cls: "x", text: "✕", onclick: function(){ P.rows.splice(ix, 1); if(!P.rows.length) P.rows.push({ item: "", amt: 0, cost: 0 }); drawConfirm(); } })]));
     });
-    box.appendChild(el("button", { cls: "btn ghost small", text: "+ ایک اور چیز", onclick: function(){ P.rows.push({ item: "", amt: 0, cost: 0 }); drawConfirm(); } }));
+    box.appendChild(el("button", { cls: "btn ghost small", text: "+ Add Item", onclick: function(){ P.rows.push({ item: "", amt: 0, cost: 0 }); drawConfirm(); } }));
     f.appendChild(box);
   }
   calc();
 }
 function accPicker(g){
   var s = el("select", { "data-k": "acc" });
-  var ids = Object.keys(DB.accounts).sort(function(a, b){ return DB.accounts[a].name.localeCompare(DB.accounts[b].name); });
-  if(!P.acc) s.appendChild(el("option", { value: "", text: "نیا کھاتہ: " + (P.name || "") }));
+  var ids = accIds().sort(function(a, b){ return DB.accounts[a].name.localeCompare(DB.accounts[b].name); });
+  if(!P.acc) s.appendChild(el("option", { value: "", text: "New: " + (P.name || "") }));
   ids.forEach(function(id){ var o = el("option", { value: id, text: DB.accounts[id].name }); if(id === P.acc) o.selected = true; s.appendChild(o); });
   s.addEventListener("change", function(){ P.acc = s.value || null; drawConfirm(); });
-  g.appendChild(el("label", {}, ["گاہک", s]));
-  if(!P.acc){
-    var n = el("input", { value: P.name || "", "data-k": "name" }); n.addEventListener("input", function(){ P.name = n.value; });
-    g.appendChild(el("label", {}, ["نئے کھاتے کا نام", n]));
-  }
+  g.appendChild(el("label", {}, ["Customer", s]));
+  if(!P.acc){ var n = el("input", { value: P.name || "", "data-k": "name", dir: "auto" }); n.addEventListener("input", function(){ P.name = n.value; calc(); }); g.appendChild(el("label", {}, ["New Customer Name", n])); }
 }
 function switchType(t){
   var amt = P.amt || (P.rows && P.rows[0] && P.rows[0].amt) || P.price || 0;
   var q = { t: t, d: P.d, name: P.name, acc: P.acc };
   if(t === "sale"){ q.item = P.item || (P.rows && P.rows[0] && P.rows[0].item) || P.note || ""; q.qty = P.qty || 1; q.cost = P.cost || 0; q.price = P.price || amt; }
   if(t === "exp"){ q.amt = amt; q.note = P.note || P.item || ""; }
-  if(t === "pay"){ q.amt = amt; }
-  if(t === "debt"){ q.rows = P.rows || [{ item: P.item || "سامان", amt: amt, cost: P.cost || 0 }]; }
+  if(t === "pay") q.amt = amt;
+  if(t === "debt") q.rows = P.rows || [{ item: P.item || "", amt: amt, cost: P.cost || 0 }];
   P = q; drawConfirm();
 }
 function calc(){
-  var c = clear($("calc"));
-  if(!P) return;
+  var c = clear($("calc")); if(!P) return;
   if(P.t === "sale"){
     var tot = P.price * (P.qty || 1), prof = (P.price - P.cost) * (P.qty || 1);
-    if(!P.cost) c.appendChild(el("div", { cls: "result warn" }, ["کل بِکری ", N(tot), " روپے۔ خرید ریٹ نہیں بتایا، اس لیے منافع نہیں نکلے گا"]));
-    else c.appendChild(el("div", { cls: "result" + (prof < 0 ? " warn" : "") }, ["کل بِکری ", N(tot), "، منافع ", N(prof), " روپے"]));
+    if(!P.cost) c.appendChild(el("div", { cls: "result warn" }, ["Total ", N(tot), " · cost not given, profit not counted"]));
+    else c.appendChild(el("div", { cls: "result" + (prof < 0 ? " warn" : "") }, ["Total ", N(tot), " · Profit ", N(prof)]));
   } else if(P.t === "debt"){
     var s = 0; P.rows.forEach(function(r){ s += numOr0(r.amt); });
-    var who = P.acc ? DB.accounts[P.acc].name : (P.name || "؟");
-    var after = (P.acc ? balance(P.acc) : 0) + s;
-    c.appendChild(el("div", { cls: "result warn" }, [who + " کے کھاتے میں ", N(s), " لکھا جائے گا، کل باقی ", N(after)]));
+    c.appendChild(el("div", { cls: "result warn" }, [U(P.acc ? DB.accounts[P.acc].name : (P.name || "?")), " · Credit ", N(s), " · New balance ", N((P.acc ? balance(P.acc) : 0) + s)]));
   } else if(P.t === "pay"){
-    var who2 = P.acc ? DB.accounts[P.acc].name : (P.name || "؟");
-    var left = (P.acc ? balance(P.acc) : 0) - (P.amt || 0);
-    c.appendChild(el("div", { cls: "result" }, [who2 + " سے ", N(P.amt || 0), " وصول، باقی ", N(left)]));
-  } else if(P.t === "exp"){
-    c.appendChild(el("div", { cls: "result warn" }, ["خرچہ ", N(P.amt || 0), " روپے"]));
-  }
+    c.appendChild(el("div", { cls: "result" }, [U(P.acc ? DB.accounts[P.acc].name : (P.name || "?")), " · Paid ", N(P.amt || 0), " · Balance left ", N((P.acc ? balance(P.acc) : 0) - (P.amt || 0))]));
+  } else c.appendChild(el("div", { cls: "result warn" }, ["Expense ", N(P.amt || 0)]));
 }
 function ensureAcc(){
-  if(P.acc && DB.accounts[P.acc]) return P.acc;
+  if(P.acc && liveAcc(P.acc)) return P.acc;
   var nm = (P.name || "").trim(); if(!nm) return null;
   var ex = findAcc(nm); if(ex) return ex;
-  var id = "a" + uid(); DB.accounts[id] = { id: id, name: nm.slice(0, 40), phone: "", created: Date.now() }; return id;
+  var id = "a" + uid(), now = Date.now(); DB.accounts[id] = { id: id, name: nm.slice(0, 40), phone: "", created: now, ut: now, del: 0 }; return id;
 }
 function remember(item, cost, price){
-  var k = itemKey(item); if(!k || k === "سامان" || k === "نقد قرض") return;
-  var cur = DB.items[k] || { cost: 0, price: 0 };
-  if(cost) cur.cost = cost; if(price) cur.price = price; DB.items[k] = cur;
+  var k = nameKey(item); if(!k || k === "سامان" || k === "نقد قرض") return;
+  var cur = DB.items[k] || { cost: 0, price: 0, ut: 0 };
+  DB.items[k] = { cost: cost || cur.cost, price: price || cur.price, ut: Date.now() };
 }
+function mk(t, d, now, x){ var e = { id: uid(), t: t, d: d, ts: now, ut: now, item: "", qty: 1, cost: 0, price: 0, amt: 0, acc: "", note: "", dev: devName(), del: 0, delBy: "" }; Object.keys(x).forEach(function(k){ e[k] = x[k]; }); return e; }
 $("save").addEventListener("click", function(){
   if(!P) return;
   var now = Date.now(), d = /^\d{4}-\d\d-\d\d$/.test(P.d) ? P.d : ymd(), added = [], newAcc = null;
   if(P.t === "sale"){
-    if(!P.price){ toast("بیچنے کی قیمت لکھیں"); return; }
-    added.push({ id: uid(), t: "sale", d: d, ts: now, item: (P.item || "سامان").trim(), qty: P.qty || 1, cost: P.cost || 0, price: P.price, amt: P.price * (P.qty || 1), acc: "", note: "" });
+    if(!P.price){ toast("Enter the sale price"); return; }
+    added.push(mk("sale", d, now, { item: (P.item || "سامان").trim().slice(0, 80), qty: P.qty || 1, cost: P.cost || 0, price: P.price, amt: P.price * (P.qty || 1) }));
     remember(P.item, P.cost, P.price);
   } else if(P.t === "exp"){
-    if(!P.amt){ toast("رقم لکھیں"); return; }
-    added.push({ id: uid(), t: "exp", d: d, ts: now, item: "", qty: 1, cost: 0, price: 0, amt: P.amt, acc: "", note: (P.note || "خرچہ").trim() });
+    if(!P.amt){ toast("Enter the amount"); return; }
+    added.push(mk("exp", d, now, { amt: P.amt, note: (P.note || "خرچہ").trim().slice(0, 120) }));
   } else {
-    var had = P.acc && DB.accounts[P.acc];
-    var acc = ensureAcc(); if(!acc){ toast("گاہک کا نام لکھیں"); return; }
-    if(!had && !(P.acc)) newAcc = acc;
+    var had = P.acc && liveAcc(P.acc);
+    var acc = ensureAcc(); if(!acc){ toast("Enter the customer name"); return; }
+    if(!had && !findAccExisting(acc)) newAcc = acc;
     if(P.t === "pay"){
-      if(!P.amt){ toast("رقم لکھیں"); return; }
-      added.push({ id: uid(), t: "pay", d: d, ts: now, item: "", qty: 1, cost: 0, price: 0, amt: P.amt, acc: acc, note: "" });
+      if(!P.amt){ toast("Enter the amount"); return; }
+      added.push(mk("pay", d, now, { amt: P.amt, acc: acc }));
     } else {
       var rows = P.rows.filter(function(r){ return numOr0(r.amt) > 0; });
-      if(!rows.length){ toast("رقم لکھیں"); return; }
-      rows.forEach(function(r, i){
-        added.push({ id: uid(), t: "debt", d: d, ts: now + i, item: (r.item || "سامان").trim(), qty: 1, cost: numOr0(r.cost), price: numOr0(r.amt), amt: numOr0(r.amt), acc: acc, note: "" });
-        remember(r.item, numOr0(r.cost), numOr0(r.amt));
-      });
+      if(!rows.length){ toast("Enter the amount"); return; }
+      rows.forEach(function(r, i){ added.push(mk("debt", d, now + i, { item: (r.item || "سامان").trim().slice(0, 80), cost: numOr0(r.cost), price: numOr0(r.amt), amt: numOr0(r.amt), acc: acc })); remember(r.item, numOr0(r.cost), numOr0(r.amt)); });
     }
   }
-  var existed = newAcc && Object.keys(DB.accounts).length; void existed;
   added.forEach(function(e){ DB.entries.push(e); });
   persist(); closeConfirm(); $("said").value = ""; renderAll();
   var ids = added.map(function(e){ return e.id; });
-  toast("سیو ہو گیا", function(){
-    DB.entries = DB.entries.filter(function(e){ return ids.indexOf(e.id) < 0; });
-    if(newAcc && !DB.entries.some(function(e){ return e.acc === newAcc; })) delete DB.accounts[newAcc];
+  toast("Saved", function(){
+    /* undo = a soft delete, so a copy already synced to the other device is removed there too */
+    var t = Date.now();
+    DB.entries.forEach(function(e){ if(ids.indexOf(e.id) >= 0){ e.del = t; e.delBy = "Undo"; e.ut = t; } });
+    if(newAcc && DB.accounts[newAcc] && !DB.entries.some(function(e){ return e.acc === newAcc && !e.del; })){ DB.accounts[newAcc].del = t; DB.accounts[newAcc].ut = t; }
     persist(); renderAll();
   });
 });
+function findAccExisting(id){ return DB.entries.some(function(e){ return e.acc === id; }); }
 function closeConfirm(){ P = null; $("confirm").classList.add("hidden"); }
 $("cancel").addEventListener("click", closeConfirm);
 $("go").addEventListener("click", function(){ var t = $("said").value.trim(); if(t) openConfirm(parse(t)); });
 
-/* ---------- voice ---------- */
+/* ================= voice ================= */
 var SR = window.SpeechRecognition || window.webkitSpeechRecognition, rec = null, listening = false;
 $("mic").addEventListener("click", function(){
-  if(!SR){ $("micHint").textContent = "اس براؤزر میں آواز والا فیچر نہیں، Chrome میں کھولیں یا لکھ دیں"; return; }
+  if(!SR){ $("micHint").textContent = "Voice needs Chrome. You can type instead."; return; }
   if(listening){ try{ rec.stop(); }catch(e){} return; }
-  rec = new SR(); rec.lang = "ur-PK"; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
-  var finalText = "";
-  rec.onresult = function(ev){
-    var t = ""; finalText = "";
-    for(var i = 0; i < ev.results.length; i++){ t += ev.results[i][0].transcript; if(ev.results[i].isFinal) finalText += ev.results[i][0].transcript; }
-    $("said").value = t;
-  };
-  rec.onerror = function(ev){ $("micHint").textContent = ev.error === "not-allowed" ? "مائیک کی اجازت دیں (Allow)" : ev.error === "network" ? "آواز کے لیے انٹرنیٹ چاہیے، ابھی لکھ دیں" : "آواز سمجھ نہیں آئی، دوبارہ بولیں"; };
+  rec = new SR(); rec.lang = "ur-PK"; rec.interimResults = true; rec.continuous = false;
+  rec.onresult = function(ev){ var t = ""; for(var i = 0; i < ev.results.length; i++) t += ev.results[i][0].transcript; $("said").value = t; };
+  rec.onerror = function(ev){ $("micHint").textContent = ev.error === "not-allowed" ? "Allow the microphone, then try again" : ev.error === "network" ? "Voice needs internet. Type for now." : "Didn't catch that. Try again."; };
   rec.onend = function(){ listening = false; $("mic").classList.remove("on"); var t = $("said").value.trim(); if(t) openConfirm(parse(t)); };
-  listening = true; $("mic").classList.add("on"); $("micHint").textContent = "بولیں... ختم ہو تو رک جائیں";
+  listening = true; $("mic").classList.add("on"); $("micHint").textContent = "Listening... stop speaking when done";
   try{ rec.start(); }catch(e){ listening = false; $("mic").classList.remove("on"); }
 });
 
-/* ---------- money math ---------- */
-function balance(acc){ var b = 0; DB.entries.forEach(function(e){ if(e.acc !== acc) return; if(e.t === "debt") b += e.amt; else if(e.t === "pay") b -= e.amt; }); return Math.round(b * 100) / 100; }
+/* ================= money math ================= */
+function balanceIn(entries, acc){ var b = 0; entries.forEach(function(e){ if(e.del || e.acc !== acc) return; if(e.t === "debt") b += e.amt; else if(e.t === "pay") b -= e.amt; }); return Math.round(b * 100) / 100; }
+function balance(acc){ return balanceIn(DB.entries, acc); }
 function sum(from, to){
-  var r = { sales: 0, cost: 0, profit: 0, noCost: 0, exp: 0, debt: 0, debtProfit: 0, pay: 0, n: 0, items: {} };
-  DB.entries.forEach(function(e){
-    if(e.d < from || e.d > to) return; r.n++;
+  var r = { sales: 0, profit: 0, noCost: 0, exp: 0, debt: 0, debtProfit: 0, pay: 0, items: {} };
+  live().forEach(function(e){
+    if(e.d < from || e.d > to) return;
     if(e.t === "sale"){
       r.sales += e.amt;
-      if(e.cost){ r.cost += e.cost * e.qty; r.profit += (e.price - e.cost) * e.qty; } else r.noCost += e.amt;
-      var k = e.item || "سامان"; var it = r.items[k] || (r.items[k] = { qty: 0, amt: 0, profit: 0 }); it.qty += e.qty; it.amt += e.amt; if(e.cost) it.profit += (e.price - e.cost) * e.qty;
+      if(e.cost) r.profit += (e.price - e.cost) * e.qty; else r.noCost += e.amt;
+      var k = e.item || "سامان", it = r.items[k] || (r.items[k] = { qty: 0, amt: 0, profit: 0 }); it.qty += e.qty; it.amt += e.amt; if(e.cost) it.profit += (e.price - e.cost) * e.qty;
     }
     if(e.t === "exp") r.exp += e.amt;
     if(e.t === "debt"){ r.debt += e.amt; if(e.cost && e.item !== "نقد قرض") r.debtProfit += e.amt - e.cost; }
@@ -596,75 +609,81 @@ function sum(from, to){
   return r;
 }
 
-/* ---------- views ---------- */
+/* ================= views ================= */
 function go(v){
   document.querySelectorAll(".view").forEach(function(s){ s.classList.toggle("on", s.id === "v-" + v); });
   document.querySelectorAll("nav button").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-v") === v); });
-  if(v === "khata"){ $("accView").classList.add("hidden"); $("accList").classList.remove("hidden"); renderAccs(); }
+  if(v === "khata"){ curAcc = null; $("accView").classList.add("hidden"); $("accList").classList.remove("hidden"); renderAccs(); }
   if(v === "report") renderReport();
   if(v === "more") renderMore();
   window.scrollTo(0, 0);
 }
 document.querySelectorAll("nav button").forEach(function(b){ b.addEventListener("click", function(){ go(b.getAttribute("data-v")); }); });
-
 function tiles(box, r, label){
   clear(box);
-  box.appendChild(el("div", { cls: "tile big" }, [el("div", { cls: "t", text: label + " کا اصل منافع (خرچہ نکال کر)" }), el("div", { cls: "v" }, [N(r.net)])]));
-  [["بِکری", r.sales, ""], ["بِکری کا منافع", r.profit, "pos"], ["خرچہ", r.exp, "neg"], ["ادھار دیا", r.debt, ""], ["ادھار سامان کا منافع", r.debtProfit, "pos"], ["ادھار واپس ملا", r.pay, "pos"]].forEach(function(x){
+  box.appendChild(el("div", { cls: "tile big" }, [el("div", { cls: "t", text: label + " Net Profit (after expenses)" }), el("div", { cls: "v" }, [N(r.net)])]));
+  [["Sales", r.sales, ""], ["Sales Profit", r.profit, "pos"], ["Expenses", r.exp, "neg"], ["Credit Given", r.debt, ""], ["Credit Goods Profit", r.debtProfit, "pos"], ["Payments Received", r.pay, "pos"]].forEach(function(x){
     box.appendChild(el("div", { cls: "tile" }, [el("div", { cls: "t", text: x[0] }), el("div", { cls: "v " + x[2] }, [N(x[1])])]));
   });
-  if(r.noCost) box.appendChild(el("div", { cls: "tile", style: "grid-column:1/-1" }, [el("div", { cls: "t", text: "ان چیزوں کا خرید ریٹ نہیں لکھا، ان کا منافع شامل نہیں" }), el("div", { cls: "v" }, [N(r.noCost)])]));
+  if(r.noCost) box.appendChild(el("div", { cls: "tile", style: "grid-column:1/-1" }, [el("div", { cls: "t", text: "Sales without cost (profit not counted)" }), el("div", { cls: "v" }, [N(r.noCost)])]));
 }
-function entryRow(e, withDate){
-  var tagCls = e.t, title, sub = [];
-  if(e.t === "sale"){ title = e.item + (e.qty > 1 ? " × " + e.qty : ""); sub.push(e.cost ? "منافع " + money((e.price - e.cost) * e.qty) : "خرید ریٹ نہیں"); }
-  else if(e.t === "exp") title = e.note || "خرچہ";
-  else { var a = DB.accounts[e.acc]; title = (a ? a.name : "؟") + (e.t === "debt" ? ": " + e.item : ""); }
-  if(withDate) sub.unshift(nice(e.d));
-  var del = el("button", { cls: "btn red small", text: "مٹائیں", onclick: function(){
-    if(!confirm("یہ انٹری مٹا دیں؟")) return;
-    var copy = e; DB.entries = DB.entries.filter(function(x){ return x.id !== e.id; }); persist(); renderAll();
-    toast("مٹا دی", function(){ DB.entries.push(copy); persist(); renderAll(); });
-  } });
+async function delEntry(e, after){
+  if(!(await askPin("delete this entry"))) return;
+  if(!confirm("Delete this entry? It goes to the Recycle Bin.")) return;
+  var cur = DB.entries.filter(function(x){ return x.id === e.id; })[0]; if(!cur) return;
+  var now = Date.now(); cur.del = now; cur.delBy = devName(); cur.ut = now; persist(); after();
+  toast("Moved to Recycle Bin", function(){ restoreEntry(cur.id); after(); });
+}
+function restoreEntry(id){ var cur = DB.entries.filter(function(x){ return x.id === id; })[0]; if(!cur) return; cur.del = 0; cur.delBy = ""; cur.ut = Date.now(); if(cur.acc && DB.accounts[cur.acc] && DB.accounts[cur.acc].del){ DB.accounts[cur.acc].del = 0; DB.accounts[cur.acc].ut = Date.now(); } persist(); renderAll(); }
+function entryTitle(e, accs){
+  if(e.t === "sale") return e.item + (e.qty > 1 ? " × " + e.qty : "");
+  if(e.t === "exp") return e.note || "خرچہ";
+  var a = (accs || DB.accounts)[e.acc]; return (a ? a.name : "?") + (e.t === "debt" ? ": " + e.item : "");
+}
+function entryRow(e, withDate, action){
+  var sub = [];
+  if(withDate) sub.push(nice(e.d));
+  if(e.t === "sale") sub.push(e.cost ? "Profit " + money((e.price - e.cost) * e.qty) : "No cost");
   return el("div", { cls: "it" }, [
-    el("div", { cls: "l" }, [el("b", {}, [title, el("span", { cls: "tag " + tagCls, text: TYPE_LBL[e.t] })]), el("small", { text: sub.join(" · ") })]),
-    el("div", { cls: "r" }, [el("div", {}, [N(e.amt)]), del])
+    el("div", { cls: "l" }, [el("b", {}, [U(entryTitle(e)), el("span", { cls: "tag " + e.t, text: TYPE_LBL[e.t] })]), el("small", { text: sub.join(" · ") })]),
+    el("div", { cls: "r" }, [el("div", {}, [N(e.amt)]), action || el("button", { cls: "btn red small", text: "Delete", onclick: function(){ delEntry(e, renderAll); } })])
   ]);
 }
 function byNewest(a, b){ return a.d === b.d ? b.ts - a.ts : (a.d < b.d ? 1 : -1); }
+function byOldest(a, b){ return a.d === b.d ? a.ts - b.ts : (a.d < b.d ? -1 : 1); }
 function renderToday(){
   var t = ymd(); $("todayLbl").textContent = nice(t);
-  tiles($("todayTiles"), sum(t, t), "آج");
-  var l = clear($("todayList")), es = DB.entries.filter(function(e){ return e.d === t; }).sort(byNewest);
-  if(!es.length) l.appendChild(el("div", { cls: "hint", text: "آج ابھی کوئی انٹری نہیں۔ اوپر مائیک دبا کر بولیں۔" }));
+  tiles($("todayTiles"), sum(t, t), "Today's");
+  var l = clear($("todayList")), es = live().filter(function(e){ return e.d === t; }).sort(byNewest);
+  if(!es.length) l.appendChild(el("div", { cls: "hint", text: "No entries today yet. Tap the mic and speak." }));
   es.forEach(function(e){ l.appendChild(entryRow(e, false)); });
 }
 function renderAccs(){
   var q = nameKey($("accSearch").value), box = clear($("accs"));
-  var ids = Object.keys(DB.accounts).filter(function(id){ return !q || nameKey(DB.accounts[id].name).indexOf(q) >= 0; });
+  var ids = accIds().filter(function(id){ return !q || nameKey(DB.accounts[id].name).indexOf(q) >= 0; });
   ids.sort(function(a, b){ return balance(b) - balance(a); });
-  var tot = 0; Object.keys(DB.accounts).forEach(function(id){ var b = balance(id); if(b > 0) tot += b; });
-  clear($("accTotal")).appendChild(el("div", {}, [el("div", { cls: "hint", text: "لوگوں کے ذمے کل ادھار" }), el("div", { cls: "bal neg" }, [N(tot)])]));
-  if(!ids.length) box.appendChild(el("div", { cls: "hint", text: q ? "یہ نام نہیں ملا" : "ابھی کوئی کھاتہ نہیں" }));
+  var tot = 0; accIds().forEach(function(id){ var b = balance(id); if(b > 0) tot += b; });
+  clear($("accTotal")).appendChild(el("div", {}, [el("div", { cls: "hint", text: "TOTAL CREDIT OUTSTANDING" }), el("div", { cls: "bal neg" }, [N(tot)])]));
+  if(!ids.length) box.appendChild(el("div", { cls: "hint", text: q ? "No customer with this name" : "No customers yet" }));
   ids.forEach(function(id){
-    var a = DB.accounts[id], b = balance(id), last = DB.entries.filter(function(e){ return e.acc === id; }).sort(byNewest)[0];
+    var a = DB.accounts[id], b = balance(id), last = live().filter(function(e){ return e.acc === id; }).sort(byNewest)[0];
     box.appendChild(el("div", { cls: "it acc", "data-acc": id, onclick: function(){ openAcc(id); } }, [
-      el("div", { cls: "l" }, [el("b", { text: a.name }), el("small", { text: last ? "آخری: " + nice(last.d) : "" })]),
-      el("div", { cls: "r" }, [el("div", { cls: b > 0 ? "neg" : "pos" }, [N(b)]), el("small", { cls: "hint", text: b > 0 ? "باقی" : b < 0 ? "آپ کے ذمے" : "حساب صاف" })])
+      el("div", { cls: "l" }, [el("b", {}, [U(a.name)]), el("small", { text: last ? "Last: " + nice(last.d) : "" })]),
+      el("div", { cls: "r" }, [el("div", { cls: b > 0 ? "neg" : "pos" }, [N(b)]), el("small", { cls: "hint", text: b > 0 ? "Due" : b < 0 ? "Advance" : "Clear" })])
     ]));
   });
 }
 $("accSearch").addEventListener("input", renderAccs);
 $("newAcc").addEventListener("click", function(){
-  var n = prompt("نئے گاہک کا نام"); if(!n || !n.trim()) return;
+  var n = prompt("Customer name"); if(!n || !n.trim()) return;
   var ex = findAcc(n); if(ex){ openAcc(ex); return; }
-  var id = "a" + uid(); DB.accounts[id] = { id: id, name: n.trim().slice(0, 40), phone: "", created: Date.now() }; persist(); openAcc(id);
+  var id = "a" + uid(), now = Date.now(); DB.accounts[id] = { id: id, name: n.trim().slice(0, 40), phone: "", created: now, ut: now, del: 0 }; persist(); openAcc(id);
 });
+function accEntries(entries, id){ return entries.filter(function(e){ return !e.del && e.acc === id; }).sort(byOldest); }
 function accText(id){
-  var a = DB.accounts[id], es = DB.entries.filter(function(e){ return e.acc === id; }).sort(function(x, y){ return x.d === y.d ? x.ts - y.ts : (x.d < y.d ? -1 : 1); });
-  var lines = ["فکس دام", "کھاتہ: " + a.name, ""];
-  es.forEach(function(e){ lines.push(nice(e.d) + " — " + (e.t === "debt" ? e.item + ": " + money(e.amt) : "وصول: " + money(e.amt))); });
-  lines.push("", "کل باقی: " + money(balance(id)) + " روپے");
+  var a = DB.accounts[id], lines = ["Fix Daam", "Account: " + a.name, ""];
+  accEntries(DB.entries, id).forEach(function(e){ lines.push(nice(e.d) + " - " + (e.t === "debt" ? e.item + ": " + money(e.amt) : "Paid: " + money(e.amt))); });
+  lines.push("", "Balance due: Rs " + money(balance(id)));
   return lines.join("\n");
 }
 function waLink(id){
@@ -675,146 +694,298 @@ function waLink(id){
 }
 var curAcc = null;
 function openAcc(id){
-  if(!DB.accounts[id]) return;
+  if(!liveAcc(id)) return;
   curAcc = id; $("accList").classList.add("hidden");
   var v = clear($("accView")); v.classList.remove("hidden");
-  var a = DB.accounts[id], b = balance(id);
-  var es = DB.entries.filter(function(e){ return e.acc === id; }).sort(function(x, y){ return x.d === y.d ? x.ts - y.ts : (x.d < y.d ? -1 : 1); });
-  v.appendChild(el("button", { cls: "btn ghost small", text: "→ سب کھاتے", onclick: function(){ go("khata"); } }));
+  var a = DB.accounts[id], b = balance(id), es = accEntries(DB.entries, id);
+  v.appendChild(el("button", { cls: "btn ghost small", text: "← All Customers", style: "margin-bottom:10px", onclick: function(){ go("khata"); } }));
   var head = el("div", { cls: "card" }, [
-    el("h2", { text: a.name }),
-    el("div", { cls: "hint", text: b > 0 ? "اس کے ذمے باقی" : b < 0 ? "آپ کے ذمے (اس نے زیادہ دیے)" : "حساب صاف ہے" }),
+    el("h2", {}, [U(a.name)]),
+    el("div", { cls: "hint", text: b > 0 ? "BALANCE DUE" : b < 0 ? "ADVANCE (customer paid extra)" : "ACCOUNT CLEAR" }),
     el("div", { cls: "bal " + (b > 0 ? "neg" : "pos") }, [N(b)])
   ]);
-  var ph = el("input", { type: "tel", value: a.phone || "", placeholder: "03001234567", style: "flex:1;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--bg);color:var(--ink)" });
-  ph.addEventListener("change", function(){ a.phone = ph.value.replace(/[^\d+]/g, "").slice(0, 20); persist(); });
-  head.appendChild(el("div", { cls: "row", style: "margin-top:6px" }, [el("span", { cls: "hint", text: "فون نمبر" }), ph]));
+  var ph = el("input", { cls: "inp", type: "tel", value: a.phone || "", placeholder: "03001234567", style: "flex:1" });
+  ph.addEventListener("change", function(){ a.phone = ph.value.replace(/[^\d+]/g, "").slice(0, 20); a.ut = Date.now(); persist(); });
+  head.appendChild(el("div", { cls: "row", style: "margin-top:6px" }, [el("span", { cls: "hint", text: "PHONE" }), ph]));
   head.appendChild(el("div", { cls: "row", style: "margin-top:10px" }, [
-    el("button", { cls: "btn gold", text: "گاہک کو دکھائیں", onclick: function(){ showCustomer(id); } }),
-    el("a", { cls: "btn", href: waLink(id), target: "_blank", rel: "noopener", text: "واٹس ایپ پر بھیجیں", style: "text-decoration:none", onclick: function(ev){ ev.currentTarget.href = waLink(id); } }),
-    el("button", { cls: "btn ghost", text: "نام بدلیں", onclick: function(){ var n = prompt("نیا نام", a.name); if(n && n.trim()){ a.name = n.trim().slice(0, 40); persist(); openAcc(id); } } })
+    el("button", { cls: "btn gold", text: "Show Customer", onclick: function(){ showCustomer(id); } }),
+    el("a", { cls: "btn", href: waLink(id), target: "_blank", rel: "noopener", text: "Send on WhatsApp", onclick: function(ev){ ev.currentTarget.href = waLink(id); } }),
+    el("button", { cls: "btn ghost", text: "Rename", onclick: function(){ var n = prompt("New name", a.name); if(n && n.trim()){ a.name = n.trim().slice(0, 40); a.ut = Date.now(); persist(); openAcc(id); } } })
   ]));
   v.appendChild(head);
-  var quick = el("div", { cls: "card" }, [el("div", { cls: "row" }, [
-    el("button", { cls: "btn", text: "+ ادھار لکھیں", onclick: function(){ openConfirm({ t: "debt", acc: id, name: a.name, rows: [{ item: "", amt: 0, cost: 0 }] }); window.scrollTo(0, 0); } }),
-    el("button", { cls: "btn ghost", text: "+ رقم وصول", onclick: function(){ openConfirm({ t: "pay", acc: id, name: a.name, amt: 0 }); window.scrollTo(0, 0); } })
-  ])]);
-  v.appendChild(quick);
-  var card = el("div", { cls: "card" }), tb = el("table", { cls: "ktable" });
-  tb.appendChild(el("tr", {}, [el("th", { text: "تاریخ" }), el("th", { text: "تفصیل" }), el("th", { text: "رقم" }), el("th", { text: "باقی" }), el("th")]));
-  var run = 0;
-  es.forEach(function(e){
-    run += e.t === "debt" ? e.amt : -e.amt;
-    tb.appendChild(el("tr", {}, [
-      el("td", { text: nice(e.d) }),
-      el("td", {}, [e.t === "debt" ? e.item : "وصول", el("span", { cls: "tag " + e.t, text: e.t === "debt" ? "لیا" : "دیا" })]),
-      el("td", { cls: "n" }, [N(e.amt)]),
-      el("td", { cls: "n" }, [N(run)]),
-      el("td", {}, [el("button", { cls: "x", text: "✕", title: "مٹائیں", onclick: function(){
-        if(!confirm("یہ انٹری مٹا دیں؟")) return; var copy = e;
-        DB.entries = DB.entries.filter(function(x){ return x.id !== e.id; }); persist(); openAcc(id); renderToday();
-        toast("مٹا دی", function(){ DB.entries.push(copy); persist(); openAcc(id); renderToday(); });
-      } })])
-    ]));
-  });
-  if(!es.length) card.appendChild(el("div", { cls: "hint", text: "ابھی کوئی انٹری نہیں" }));
-  else card.appendChild(tb);
+  v.appendChild(el("div", { cls: "card" }, [el("div", { cls: "row" }, [
+    el("button", { cls: "btn", text: "+ Add Credit", onclick: function(){ openConfirm({ t: "debt", acc: id, name: a.name, rows: [{ item: "", amt: 0, cost: 0 }] }); window.scrollTo(0, 0); } }),
+    el("button", { cls: "btn ghost", text: "+ Receive Payment", onclick: function(){ openConfirm({ t: "pay", acc: id, name: a.name, amt: 0 }); window.scrollTo(0, 0); } })
+  ])]));
+  var card = el("div", { cls: "card" }, [el("h2", { text: "Statement" })]);
+  if(!es.length) card.appendChild(el("div", { cls: "hint", text: "No entries yet" }));
+  else {
+    var tb = el("table", { cls: "ktable" }); tb.appendChild(el("tr", {}, [el("th", { text: "Date" }), el("th", { text: "Details" }), el("th", { cls: "n", text: "Amount" }), el("th", { cls: "n", text: "Balance" }), el("th")]));
+    var run = 0;
+    es.forEach(function(e){
+      run += e.t === "debt" ? e.amt : -e.amt;
+      tb.appendChild(el("tr", {}, [el("td", { text: nice(e.d) }), el("td", {}, [U(e.t === "debt" ? e.item : "Paid"), el("span", { cls: "tag " + e.t, text: e.t === "debt" ? "Took" : "Paid" })]), el("td", { cls: "n" }, [N(e.amt)]), el("td", { cls: "n" }, [N(run)]),
+        el("td", {}, [el("button", { cls: "x", text: "✕", title: "Delete", onclick: function(){ delEntry(e, function(){ openAcc(id); renderToday(); }); } })])]));
+    });
+    card.appendChild(tb);
+  }
   v.appendChild(card);
-  if(!es.length) v.appendChild(el("button", { cls: "btn red small", text: "یہ خالی کھاتہ مٹا دیں", onclick: function(){ delete DB.accounts[id]; persist(); go("khata"); } }));
+  if(!es.length) v.appendChild(el("button", { cls: "btn red small", text: "Delete Empty Customer", onclick: async function(){ if(!(await askPin("delete this customer"))) return; a.del = Date.now(); a.ut = a.del; persist(); go("khata"); } }));
 }
 function showCustomer(id){
   var a = DB.accounts[id], s = clear($("show"));
-  var es = DB.entries.filter(function(e){ return e.acc === id; }).sort(function(x, y){ return x.d === y.d ? x.ts - y.ts : (x.d < y.d ? -1 : 1); });
-  s.appendChild(el("div", { style: "display:flex;justify-content:space-between;align-items:center" }, [el("h1", { text: "فکس دام" }), el("button", { cls: "btn", text: "بند کریں", onclick: function(){ s.classList.remove("on"); } })]));
-  s.appendChild(el("div", { style: "font-size:26px;font-weight:700;margin-top:6px", text: a.name }));
-  s.appendChild(el("div", { cls: "tot" }, ["باقی: ", N(balance(id)), " روپے"]));
+  s.appendChild(el("div", { style: "display:flex;justify-content:space-between;align-items:center" }, [el("h1", { text: "Fix Daam" }), el("button", { cls: "btn", text: "Close", onclick: function(){ s.classList.remove("on"); } })]));
+  s.appendChild(el("div", { style: "font-size:26px;font-weight:700;margin-top:6px" }, [U(a.name)]));
+  s.appendChild(el("div", { cls: "tot" }, ["Balance due: Rs ", N(balance(id))]));
   var t = el("table");
-  es.forEach(function(e){ t.appendChild(el("tr", {}, [el("td", { text: nice(e.d) }), el("td", { text: e.t === "debt" ? e.item : "وصول ہوئے" }), el("td", { cls: "n" }, [N(e.t === "debt" ? e.amt : -e.amt)])])); });
+  accEntries(DB.entries, id).forEach(function(e){ t.appendChild(el("tr", {}, [el("td", { text: nice(e.d) }), el("td", {}, [U(e.t === "debt" ? e.item : "Paid")]), el("td", { cls: "n" }, [N(e.t === "debt" ? e.amt : -e.amt)])])); });
   s.appendChild(t); s.classList.add("on");
 }
 
-/* ---------- report ---------- */
+/* ================= reports ================= */
 var range = "month";
 function setRange(r){
-  var t = ymd(), p = t.split("-");
-  range = r;
+  var t = ymd(), p = t.split("-"); range = r;
   if(r === "today"){ $("rFrom").value = t; $("rTo").value = t; }
   if(r === "yday"){ var y = addDays(t, -1); $("rFrom").value = y; $("rTo").value = y; }
   if(r === "week"){ $("rFrom").value = addDays(t, -6); $("rTo").value = t; }
   if(r === "month"){ $("rFrom").value = p[0] + "-" + p[1] + "-01"; $("rTo").value = t; }
-  if(r === "last"){ var dt = new Date(Number(p[0]), Number(p[1]) - 1, 0); var e = ymd(dt); $("rFrom").value = e.slice(0, 8) + "01"; $("rTo").value = e; }
+  if(r === "last"){ var e = ymd(new Date(Number(p[0]), Number(p[1]) - 1, 0)); $("rFrom").value = e.slice(0, 8) + "01"; $("rTo").value = e; }
   renderReport();
 }
 function renderReport(){
   var ch = clear($("rangeChips"));
-  [["today", "آج"], ["yday", "کل"], ["week", "سات دن"], ["month", "یہ مہینہ"], ["last", "پچھلا مہینہ"]].forEach(function(x){
-    ch.appendChild(el("button", { cls: "chip" + (range === x[0] ? " on" : ""), text: x[1], onclick: function(){ setRange(x[0]); } }));
-  });
+  [["today", "Today"], ["yday", "Yesterday"], ["week", "7 Days"], ["month", "This Month"], ["last", "Last Month"]].forEach(function(x){ ch.appendChild(el("button", { cls: "chip" + (range === x[0] ? " on" : ""), text: x[1], onclick: function(){ setRange(x[0]); } })); });
   if(!$("rFrom").value){ setRange(range); return; }
   var f = $("rFrom").value, t = $("rTo").value; if(f > t){ var s = f; f = t; t = s; }
-  var r = sum(f, t); tiles($("repTiles"), r, "اس مدت");
+  var r = sum(f, t); tiles($("repTiles"), r, "Period");
   var bi = clear($("repItems")), keys = Object.keys(r.items).sort(function(a, b){ return r.items[b].amt - r.items[a].amt; });
-  if(!keys.length) bi.appendChild(el("div", { cls: "hint", text: "اس مدت میں کوئی بِکری نہیں" }));
-  keys.forEach(function(k){ var it = r.items[k]; bi.appendChild(el("div", { cls: "it" }, [el("div", { cls: "l" }, [el("b", { text: k }), el("small", {}, ["تعداد ", N(it.qty), " · منافع ", N(it.profit)])]), el("div", { cls: "r" }, [N(it.amt)])])); });
-  var bl = clear($("repList")), es = DB.entries.filter(function(e){ return e.d >= f && e.d <= t; }).sort(byNewest);
-  if(!es.length) bl.appendChild(el("div", { cls: "hint", text: "کوئی انٹری نہیں" }));
+  if(!keys.length) bi.appendChild(el("div", { cls: "hint", text: "No sales in this period" }));
+  keys.forEach(function(k){ var it = r.items[k]; bi.appendChild(el("div", { cls: "it" }, [el("div", { cls: "l" }, [el("b", {}, [U(k)]), el("small", {}, ["Qty ", N(it.qty), " · Profit ", N(it.profit)])]), el("div", { cls: "r" }, [N(it.amt)])])); });
+  var bl = clear($("repList")), es = live().filter(function(e){ return e.d >= f && e.d <= t; }).sort(byNewest);
+  if(!es.length) bl.appendChild(el("div", { cls: "hint", text: "No entries" }));
   es.slice(0, 300).forEach(function(e){ bl.appendChild(entryRow(e, true)); });
 }
 $("rFrom").addEventListener("change", function(){ range = ""; renderReport(); });
 $("rTo").addEventListener("change", function(){ range = ""; renderReport(); });
 
-/* ---------- more: backup + rates ---------- */
+/* ================= settings: bin, PIN, backup, rates ================= */
 function renderMore(){
-  var lb = 0; try{ lb = Number(localStorage.getItem(BK)) || 0; }catch(e){}
-  $("lastBk").textContent = lb ? "آخری بیک اپ: " + nice(ymd(new Date(lb))) : "ابھی تک کوئی بیک اپ نہیں لیا";
+  $("sUrl").value = lsGet("fd_syncUrl", ""); $("sDev").value = lsGet("fd_devName", "");
+  if(document.activeElement !== $("sPass")) $("sPass").value = lsGet("fd_syncPass", "");
+  $("pinState").textContent = lsGet("fd_pin", "") ? "PIN is on. Deleting needs the PIN." : "No PIN yet. Anyone with this phone can delete entries.";
+  $("pinSet").textContent = lsGet("fd_pin", "") ? "Change PIN" : "Set PIN";
+  var lb = Number(lsGet(BK, "0")) || 0;
+  $("lastBk").textContent = lb ? "Last backup: " + nice(ymd(new Date(lb))) : "No backup file yet";
+  var bin = clear($("bin")), del = DB.entries.filter(function(e){ return e.del; }).sort(function(a, b){ return b.del - a.del; });
+  if(!del.length) bin.appendChild(el("div", { cls: "hint", text: "Empty. Deleted entries come here and can be restored." }));
+  del.slice(0, 200).forEach(function(e){
+    bin.appendChild(el("div", { cls: "it" }, [
+      el("div", { cls: "l" }, [el("b", {}, [U(entryTitle(e)), el("span", { cls: "tag " + e.t, text: TYPE_LBL[e.t] })]), el("small", { text: nice(e.d) + " · deleted " + niceTime(e.del) + (e.delBy ? " on " + e.delBy : "") })]),
+      el("div", { cls: "r" }, [el("div", {}, [N(e.amt)]), el("button", { cls: "btn small", text: "Restore", onclick: function(){ restoreEntry(e.id); renderMore(); toast("Restored"); } })])
+    ]));
+  });
   var box = clear($("items")), ks = Object.keys(DB.items).sort();
-  if(!ks.length) box.appendChild(el("div", { cls: "hint", text: "ابھی کوئی ریٹ یاد نہیں" }));
+  if(!ks.length) box.appendChild(el("div", { cls: "hint", text: "Rates are remembered from your sales" }));
   ks.forEach(function(k){
     var it = DB.items[k];
-    var c = el("input", { type: "number", inputmode: "decimal", value: it.cost || "", style: "width:84px;border:1px solid var(--line);border-radius:8px;padding:3px 6px;background:var(--bg);color:var(--ink)" });
-    var p = el("input", { type: "number", inputmode: "decimal", value: it.price || "", style: "width:84px;border:1px solid var(--line);border-radius:8px;padding:3px 6px;background:var(--bg);color:var(--ink)" });
-    c.addEventListener("change", function(){ it.cost = numOr0(c.value); persist(); });
-    p.addEventListener("change", function(){ it.price = numOr0(p.value); persist(); });
-    box.appendChild(el("div", { cls: "it" }, [el("div", { cls: "l" }, [el("b", { text: k })]), el("div", { cls: "r row" }, [el("small", { cls: "hint", text: "خرید" }), c, el("small", { cls: "hint", text: "بیچ" }), p])]));
+    var c = el("input", { cls: "inp", type: "number", inputmode: "decimal", value: it.cost || "", style: "width:80px;padding:3px 6px" });
+    var p = el("input", { cls: "inp", type: "number", inputmode: "decimal", value: it.price || "", style: "width:80px;padding:3px 6px" });
+    c.addEventListener("change", function(){ it.cost = numOr0(c.value); it.ut = Date.now(); persist(); });
+    p.addEventListener("change", function(){ it.price = numOr0(p.value); it.ut = Date.now(); persist(); });
+    box.appendChild(el("div", { cls: "it" }, [el("div", { cls: "l" }, [el("b", {}, [U(k)])]), el("div", { cls: "r row" }, [el("small", { cls: "hint", text: "Cost" }), c, el("small", { cls: "hint", text: "Sell" }), p])]));
   });
+  showSync();
 }
 $("exp").addEventListener("click", function(){
-  var blob = new Blob([JSON.stringify(DB)], { type: "application/json" });
-  var a = el("a", { href: URL.createObjectURL(blob), download: "fixdaam-khata-" + ymd() + ".json" });
+  var a = el("a", { href: URL.createObjectURL(new Blob([JSON.stringify(DB)], { type: "application/json" })), download: "fixdaam-ledger-" + ymd() + ".json" });
   document.body.appendChild(a); a.click(); a.remove();
-  try{ localStorage.setItem(BK, String(Date.now())); }catch(e){}
-  renderMore(); backupBanner(); toast("فائل ڈاؤن لوڈ ہو گئی، اسے واٹس ایپ پر خود کو بھیج دیں");
+  lsSet(BK, String(Date.now())); renderMore(); banners(); toast("Downloaded. Send this file to yourself on WhatsApp.");
 });
-$("impBtn").addEventListener("click", function(){ $("imp").click(); });
+$("impBtn").addEventListener("click", async function(){ if(await askPin("restore a backup")) $("imp").click(); });
 $("imp").addEventListener("change", function(){
   var file = $("imp").files[0]; if(!file) return;
   var r = new FileReader();
   r.onload = function(){
     var d = null; try{ d = clean(JSON.parse(r.result)); }catch(e){}
-    if(!d || (!d.entries.length && !Object.keys(d.accounts).length)){ toast("یہ صحیح بیک اپ فائل نہیں"); return; }
-    if(!confirm("بیک اپ میں " + d.entries.length + " انٹریاں ہیں۔ انہیں موجودہ حساب میں ملا دیں؟ (جو پہلے سے ہیں وہ دوبارہ نہیں آئیں گی)")) return;
-    var have = {}; DB.entries.forEach(function(e){ have[e.id] = 1; });
-    var n = 0; d.entries.forEach(function(e){ if(!have[e.id]){ DB.entries.push(e); n++; } });
-    Object.keys(d.accounts).forEach(function(k){ if(!DB.accounts[k]) DB.accounts[k] = d.accounts[k]; });
-    Object.keys(d.items).forEach(function(k){ if(!DB.items[k]) DB.items[k] = d.items[k]; });
-    persist(); renderAll(); toast(n + " انٹریاں واپس آ گئیں");
+    if(!d || (!d.entries.length && !Object.keys(d.accounts).length)){ toast("This is not a backup file"); return; }
+    if(!confirm("The backup has " + d.entries.length + " entries. Add the missing ones to this ledger?")) return;
+    var before = DB.entries.length; DB = merge(DB, d); persist(); renderAll();
+    toast((DB.entries.length - before) + " entries restored");
   };
   r.readAsText(file); $("imp").value = "";
 });
-function backupBanner(){
-  var lb = 0; try{ lb = Number(localStorage.getItem(BK)) || 0; }catch(e){}
-  var need = DB.entries.length >= 5 && Date.now() - lb > 7 * 864e5;
-  var b = $("backupBanner"); b.classList.toggle("hidden", !need);
-  if(need){ clear(b).appendChild(document.createTextNode("ایک ہفتے سے بیک اپ نہیں لیا۔ ")); b.appendChild(el("button", { cls: "btn small", text: "ابھی لیں", onclick: function(){ go("more"); } })); }
+function banners(){
+  var b = clear($("banners")), lb = Number(lsGet(BK, "0")) || 0;
+  if(syncState === "blocked") b.appendChild(el("div", { cls: "banner red" }, [el("span", { text: "Sync stopped: the Sync Password does not match the cloud copy." }), el("button", { cls: "btn small", text: "Open Settings", onclick: function(){ go("more"); } })]));
+  if(!lsGet("fd_syncUrl", "") && DB.entries.length >= 5 && Date.now() - lb > 7 * 864e5)
+    b.appendChild(el("div", { cls: "banner" }, [el("span", { text: "No backup for a week. Turn on Sync or download a backup." }), el("button", { cls: "btn small", text: "Settings", onclick: function(){ go("more"); } })]));
+}
+
+/* ================= sealing: data is locked with the Sync Password before it leaves the device ================= */
+var keyCache = {};
+function b64(bytes){ var s = "", CH = 0x8000; for(var i = 0; i < bytes.length; i += CH) s += String.fromCharCode.apply(null, bytes.subarray(i, i + CH)); return btoa(s); }
+function unb64(s){ var bin = atob(s), u = new Uint8Array(bin.length); for(var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; }
+async function getKey(url, pass){
+  var id = url + "\n" + pass; if(keyCache[id]) return keyCache[id];
+  var base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveKey"]);
+  var k = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: new TextEncoder().encode("fixdaam:" + url), iterations: 150000, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+  return (keyCache[id] = k);
+}
+async function zip(bytes, on){
+  if(typeof CompressionStream === "undefined") return null;
+  var s = new Blob([bytes]).stream().pipeThrough(on ? new CompressionStream("gzip") : new DecompressionStream("gzip"));
+  return new Uint8Array(await new Response(s).arrayBuffer());
+}
+async function seal(obj, url, pass){
+  var raw = new TextEncoder().encode(JSON.stringify(obj)), z = await zip(raw, true), flag = z ? 1 : 0, body = z || raw;
+  var iv = crypto.getRandomValues(new Uint8Array(12));
+  var ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: iv, additionalData: new TextEncoder().encode("fixdaam-ledger") }, await getKey(url, pass), body));
+  var out = new Uint8Array(1 + 12 + ct.length); out[0] = flag; out.set(iv, 1); out.set(ct, 13);
+  return "fd1:" + b64(out);
+}
+async function unseal(txt, url, pass){
+  var u = unb64(txt.slice(4)), iv = u.subarray(1, 13), ct = u.subarray(13);
+  var plain = new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: iv, additionalData: new TextEncoder().encode("fixdaam-ledger") }, await getKey(url, pass), ct));
+  if(u[0] === 1) plain = await zip(plain, false);
+  return JSON.parse(new TextDecoder().decode(plain));
+}
+
+/* ================= sync with the owner's own Google Apps Script ================= */
+var URL_RE = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]{10,}\/exec$/;
+var syncState = "off", syncing = false, again = false, syncTimer = null, lastErr = "";
+function syncCfg(){ var u = lsGet("fd_syncUrl", ""), p = lsGet("fd_syncPass", ""); return URL_RE.test(u) && p ? { url: u, pass: p } : null; }
+function scheduleSync(){ if(!syncCfg()) return; clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, 1500); }
+function showSync(){
+  var pill = $("syncPill"), last = Number(lsGet("fd_lastSync", "0")) || 0;
+  pill.className = ""; var txt = "Sync off";
+  if(syncState === "ok"){ txt = "Synced"; pill.className = "ok"; }
+  else if(syncState === "busy") txt = "Syncing…";
+  else if(syncState === "offline") txt = "Offline · will sync";
+  else if(syncState === "blocked" || syncState === "error"){ txt = syncState === "blocked" ? "Sync blocked" : "Sync error"; pill.className = "err"; }
+  pill.textContent = txt;
+  var st = $("sStatus"); if(st) st.textContent = (syncState === "off" ? "Sync is off on this device." : txt + (last ? " · last sync " + niceTime(last) : "")) + (lastErr ? " · " + lastErr : "");
+  var f = $("sForce"); if(f) f.classList.toggle("hidden", syncState !== "blocked");
+}
+async function syncNow(force){
+  var cfg = syncCfg(); if(!cfg){ syncState = "off"; showSync(); return; }
+  if(syncing){ again = true; return; }
+  if(syncState === "blocked" && !force){ showSync(); return; }
+  syncing = true; again = false; syncState = "busy"; lastErr = ""; showSync();
+  try{
+    var r = await fetch(cfg.url, { cache: "no-store", redirect: "follow" });
+    var txt = (await r.text()).trim(), remote = null;
+    if(txt && !force){
+      if(txt.indexOf("fd1:") !== 0) throw new Error("bad-link");
+      try{ remote = clean(await unseal(txt, cfg.url, cfg.pass)); }catch(e){ remote = null; }
+      if(!remote){ syncState = "blocked"; syncing = false; showSync(); banners(); return; }
+      var before = canon(DB); DB = merge(DB, remote);
+      if(canon(DB) !== before){ lsSet(KEY, JSON.stringify(DB)); renderAll(); }
+    }
+    if(!remote || canon(DB) !== canon(remote)){
+      var v = VER, body = await seal(DB, cfg.url, cfg.pass);
+      var w = await fetch(cfg.url, { method: "POST", body: body, redirect: "follow" });
+      var ans = (await w.text()).trim();
+      if(ans !== "ok") throw new Error("not-saved");
+      if(VER !== v) again = true;
+    }
+    lsSet("fd_lastSync", String(Date.now())); syncState = "ok";
+  }catch(e){
+    if(!navigator.onLine || /fetch|network/i.test(String(e && e.message))){ syncState = "offline"; }
+    else { syncState = "error"; lastErr = e.message === "bad-link" ? "This Sync Link is not the Fix Daam script" : e.message === "not-saved" ? "Cloud did not save" : ""; }
+  }
+  syncing = false; showSync(); banners();
+  if(again) setTimeout(syncNow, 500);
+}
+$("syncPill").addEventListener("click", function(){ go("more"); });
+$("sSave").addEventListener("click", async function(){
+  var u = $("sUrl").value.trim(), p = $("sPass").value, d = $("sDev").value.trim().slice(0, 30);
+  var oldU = lsGet("fd_syncUrl", ""), oldP = lsGet("fd_syncPass", "");
+  if((oldU || oldP) && (u !== oldU || p !== oldP) && !(await askPin("change Sync settings"))) return;
+  if(u && !URL_RE.test(u)){ toast("Sync Link must look like https://script.google.com/macros/s/.../exec"); return; }
+  if(u && p.length < 6){ toast("Sync Password must be at least 6 characters"); return; }
+  lsSet("fd_syncUrl", u); lsSet("fd_syncPass", p); lsSet("fd_devName", d);
+  syncState = u ? "busy" : "off"; showSync(); if(u) syncNow(); else toast("Sync turned off");
+});
+$("sNow").addEventListener("click", function(){ if(syncState === "blocked") syncState = "error"; syncNow(); });
+$("sForce").addEventListener("click", async function(){
+  if(!(await askPin("replace the cloud copy"))) return;
+  if(!confirm("Replace the cloud copy with this device's ledger? Old daily copies in Google Drive are kept.")) return;
+  syncState = "error"; syncNow(true);
+});
+window.addEventListener("online", function(){ scheduleSync(); });
+document.addEventListener("visibilitychange", function(){ if(!document.hidden) scheduleSync(); });
+setInterval(function(){ if(!document.hidden) syncNow(); }, 120000);
+
+/* ================= old copies from Google Drive ================= */
+$("oldList").addEventListener("click", async function(){
+  var cfg = syncCfg(), box = clear($("oldDates"));
+  if(!cfg){ box.appendChild(el("div", { cls: "hint", text: "Turn on Sync first." })); return; }
+  box.appendChild(el("div", { cls: "hint", text: "Loading…" }));
+  try{
+    var r = await fetch(cfg.url + "?list=1", { cache: "no-store" }); var arr = JSON.parse(await r.text());
+    clear(box);
+    if(!Array.isArray(arr) || !arr.length){ box.appendChild(el("div", { cls: "hint", text: "No old copies yet. One is saved each day you sync." })); return; }
+    arr.filter(function(d){ return /^\d{4}-\d\d-\d\d$/.test(d); }).forEach(function(d){
+      box.appendChild(el("div", { cls: "it" }, [el("div", { cls: "l" }, [el("b", { text: nice(d) })]), el("div", { cls: "r" }, [el("button", { cls: "btn small", "data-copy": d, text: "Open", onclick: function(){ openOld(d); } })])]));
+    });
+  }catch(e){ clear(box).appendChild(el("div", { cls: "hint", text: "Could not load. Check internet." })); }
+});
+async function openOld(d){
+  var cfg = syncCfg(); if(!cfg) return;
+  var o = clear($("old")); o.classList.add("on");
+  var bar = el("div", { cls: "bar" }, [el("b", { text: "Old Copy · " + nice(d) }), el("button", { cls: "btn gold small", text: "Close", onclick: function(){ o.classList.remove("on"); } })]);
+  o.appendChild(bar);
+  var w = el("div", { cls: "wrap" }); o.appendChild(w);
+  w.appendChild(el("div", { cls: "hint", text: "Loading…" }));
+  var copy = null;
+  try{ var t = (await (await fetch(cfg.url + "?copy=" + d, { cache: "no-store" })).text()).trim(); copy = clean(await unseal(t, cfg.url, cfg.pass)); }catch(e){}
+  clear(w);
+  if(!copy){ w.appendChild(el("div", { cls: "card", text: "This copy could not be opened (wrong Sync Password or damaged)." })); return; }
+  var now = {}; DB.entries.forEach(function(e){ now[e.id] = e; });
+  var missing = copy.entries.filter(function(e){ return !e.del && (!now[e.id] || now[e.id].del); });
+  var head = el("div", { cls: "card" }, [el("h2", { text: "This copy" }), el("div", { cls: "kv" }, [
+    el("span", { cls: "hint", text: "ENTRIES" }), N(copy.entries.filter(function(e){ return !e.del; }).length),
+    el("span", { cls: "hint", text: "CUSTOMERS" }), N(Object.keys(copy.accounts).filter(function(k){ return !copy.accounts[k].del; }).length),
+    el("span", { cls: "hint", text: "MISSING NOW" }), el("b", { cls: missing.length ? "neg" : "pos" }, [N(missing.length)])
+  ])]);
+  if(missing.length) head.appendChild(el("button", { cls: "btn gold", style: "margin-top:10px", text: "Restore All Missing (" + missing.length + ")", onclick: function(){ restoreFrom(copy, missing); openOld(d); } }));
+  w.appendChild(head);
+  var ac = el("div", { cls: "card list" }, [el("h2", { text: "Customers in this copy" })]);
+  Object.keys(copy.accounts).filter(function(k){ return !copy.accounts[k].del; }).sort(function(a, b){ return balanceIn(copy.entries, b) - balanceIn(copy.entries, a); }).forEach(function(k){
+    ac.appendChild(el("div", { cls: "it" }, [el("div", { cls: "l" }, [el("b", {}, [U(copy.accounts[k].name)])]), el("div", { cls: "r" }, [N(balanceIn(copy.entries, k))])]));
+  });
+  w.appendChild(ac);
+  var el2 = el("div", { cls: "card list" }, [el("h2", { text: "Entries in this copy" })]);
+  copy.entries.filter(function(e){ return !e.del; }).sort(byNewest).slice(0, 400).forEach(function(e){
+    var gone = !now[e.id] || now[e.id].del;
+    var act = gone ? el("button", { cls: "btn small", text: "Restore", onclick: function(){ restoreFrom(copy, [e]); openOld(d); } }) : el("small", { cls: "hint", text: "in ledger" });
+    var sub = [nice(e.d)];
+    el2.appendChild(el("div", { cls: "it" }, [el("div", { cls: "l" }, [el("b", {}, [U(entryTitle(e, copy.accounts)), el("span", { cls: "tag " + e.t, text: TYPE_LBL[e.t] })]), el("small", { text: sub.join(" · ") })]), el("div", { cls: "r" }, [el("div", {}, [N(e.amt)]), act])]));
+  });
+  w.appendChild(el2);
+}
+function restoreFrom(copy, list){
+  var now = Date.now(), byId = {}; DB.entries.forEach(function(e){ byId[e.id] = e; });
+  list.forEach(function(e){
+    var x = byId[e.id];
+    if(x){ x.del = 0; x.delBy = ""; x.ut = now; }
+    else { var y = JSON.parse(JSON.stringify(e)); y.del = 0; y.delBy = ""; y.ut = now; DB.entries.push(y); }
+    if(e.acc){ var a = DB.accounts[e.acc], ca = copy.accounts[e.acc]; if(!a && ca){ a = DB.accounts[e.acc] = JSON.parse(JSON.stringify(ca)); } if(a && a.del){ a.del = 0; } if(a) a.ut = now; }
+  });
+  persist(); renderAll(); toast(list.length + " restored");
 }
 
 function renderAll(){
-  renderToday(); backupBanner();
-  if($("v-khata").classList.contains("on")){ if(curAcc && !$("accView").classList.contains("hidden") && DB.accounts[curAcc]) openAcc(curAcc); else renderAccs(); }
+  renderToday(); banners();
+  if($("v-khata").classList.contains("on")){ if(curAcc && liveAcc(curAcc) && !$("accView").classList.contains("hidden")) openAcc(curAcc); else renderAccs(); }
   if($("v-report").classList.contains("on")) renderReport();
+  if($("v-more").classList.contains("on")) renderMore();
+  showSync();
 }
 renderAll();
-window.FD = { parse: parse, tokenize: tokenize, balance: balance, sum: sum, data: function(){ return DB; } };
+if(syncCfg()) syncNow();
+window.FD = { parse: parse, tokenize: tokenize, balance: balance, sum: sum, merge: merge, data: function(){ return DB; }, sync: syncNow, state: function(){ return syncState; } };
 if("serviceWorker" in navigator){ try{ navigator.serviceWorker.register("sw.js").catch(function(){}); }catch(e){} }
 })();
 </script>
