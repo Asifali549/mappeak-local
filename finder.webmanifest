@@ -6,7 +6,7 @@
   "lang": "ur",
   "dir": "rtl",
   "start_url": "finder.html?app=1",
-  "scope": "./",
+  "scope": "finder.html",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#f4f6f9",
