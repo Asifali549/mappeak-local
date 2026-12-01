@@ -23,6 +23,7 @@ Site: https://asifali549.github.io/mappeak-local/ (GitHub Pages, this repo). No 
 - `finder.html`: **Map Lead Finder**, the main tool (single file, ~2000 lines, Urdu RTL UI). Installed as an app (PWA) on his phone.
 - `finder.webmanifest`, `sw.js` (network-first service worker), `icons/`, `logo.png`, `favicon.png`.
 - `fixdaam.html`: page for his own village shop "Fix Daam".
+- `dukan.html` + `dukan.webmanifest` (1 Dec 2026, owner asked): **Fix Daam shop ledger** app. He speaks (Chrome speech, ur-PK, needs internet; typing works offline) or types one line; a rule-based parser (no AI key) turns it into sale (item, qty, cost, price -> profit; rates remembered per item), expense, credit given ("<name> کے کھاتے میں بوٹ 600 کریم 150", "<name> نے 1000 قرض لیا") or money paid back ("<name> نے 500 واپس کیے"); an editable confirm card shows before saving. Each customer has a khata (dated items, running balance, phone, WhatsApp share, big "show the customer" view). Today tiles, report by range with item-wise sales, backup download/restore (merge by id), weekly backup banner. Data only in localStorage `fd_data` on his phone (customer names never go in the repo); all data rendered with textContent. Test: tests/dukan.test.js.
 - Commits: `git -c user.name="Asif Ali" -c user.email="asif20pr@gmail.com" commit`. GitHub Pages takes 2 to 5 minutes to show a new version; the phone app may need closing and reopening.
 
 ## What finder.html does
