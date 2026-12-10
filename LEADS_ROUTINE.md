@@ -54,6 +54,12 @@ Diagnosis: the weak link is trust (no proof), then target (too much cold English
      Arrive ~9 AM their time (daylight saving for today), never on their weekend (Saudi/Egypt: Fri-Sat). DE/AT/CH: public reply only.
    - non-English draft: one Urdu line saying what it means.
 6. **Also each run:** check Gmail (mappeak.local) for client replies and for "Help Communities" notices of replies on his posts; mention them first.
+6a. **Also each run (owner asked 10 Dec, after a KDP alert sat unseen for 2 days):** search Gmail for Amazon KDP and Etsy mail since the last run
+   (query like `from:(amazon.com OR kdp-support.amazon.com OR etsy.com) newer_than:2d`) and READ each new one in full (get_thread), not just the subject.
+   Anything that needs action (alert, rejection, "Action Required", "Draft", content review, missing info, Etsy order/message/case) goes at the
+   very TOP of the report in Urdu: what it says, which book/listing, the deadline, and the exact next click. Approvals ("now live") and sales: one short line.
+   Books: "Garden & Backyard Birds Large Print Puzzle Book" (pen name Rose Whitley) and "2027 Reseller Inventory & Profit Log Book" (LifeInOrder HQ,
+   may get the same "contributor name" alert; if so the fix is a person-style pen name, details in the Amazon KDP chat). Read only; never reply or change anything.
 6b. **Each morning run also:** one Urdu line with today's plan: Gulf WhatsApp batch (8 to 10, which country is on a working day),
    up to 2 urgent Western emails, any replies to answer with a voice note, and yesterday's five numbers if he sent them.
 7. **End of report:** one-time Urdu reminders (add to Client Follow-up; tap the forum counter; 3-5 minutes between replies; check the first reply
