@@ -92,7 +92,7 @@ Tool is FROZEN from 31 Oct 2026: no new features unless he asks; fix bugs only. 
 - Skip threads with any Diamond/Platinum/Gold Product Expert reply, threads where a Silver PE is still talking with the owner, and threads where other replies already cover our points (rule added to the leads task 30 Oct). Never contradict a Product Expert.
 - US/UK/Europe/Australia: **email only** from the Gmail app, never cold WhatsApp. Gulf and Pakistan: WhatsApp is fine. Schedule so it arrives ~9 AM in their time zone.
 - Never send sales messages through a business's customer quote/estimate form.
-- Skip: agencies posting for clients, threads a Gold/Platinum Product Expert is already handling, suspicious posts, India-based posts.
+- Skip: agencies posting for clients, threads a Gold/Platinum Product Expert is already handling, suspicious posts, India-based and Israel-based posts.
 - A suspended profile does not show on Google Maps; a similar name may be a different business.
 
 ## Pricing (launch price for first 10 clients, never say "we are new")

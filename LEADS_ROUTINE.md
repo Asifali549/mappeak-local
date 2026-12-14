@@ -39,7 +39,7 @@ Diagnosis: the weak link is trust (no proof), then target (too much cold English
 4. **Lead rules** (check every thread right before including it):
    - Owner or manager of a real business with a money-losing problem (suspension, hijack, reviews vanishing, duplicate/fake listing, verification stuck, wrong info).
    - SKIP if any Diamond/Platinum/Gold Product Expert replied; if a Silver PE is still talking with the owner; if other replies already cover our points.
-   - SKIP agencies/marketers, students, one-liners, spam, suspicious posts, black-hat requests, India-based posts.
+   - SKIP agencies/marketers, students, one-liners, spam, suspicious posts, black-hat requests, India-based and Israel-based posts (owner rule, 14 Dec).
    - Never contradict a Product Expert. Prefer high-income countries and posts naming the business/city/website.
 5. **Per lead** (Urdu, best first, full detail; he wants each lead complete):
    - problem in 2 lines, country, source, why good, number of replies;
