@@ -15,7 +15,8 @@ const { chromium } = require('playwright');
   await p.goto(BASE + '/finder.html'); await p.waitForTimeout(700); await p.evaluate(()=>document.getElementById('fuBox').open=true);
   const pills = async n => (await p.locator('#fuList .lead',{hasText:n}).locator('.pill').allTextContents()).join(' | ');
   const ca = await pills('Lake Country'), au = await pills('Perth'), us = await pills('Pizzazz'), gb = await pills('Cakery');
-  ok('Z1 Canada: east 7 PM and British Columbia 10 PM', /مشرقی کینیڈا شام سات بجے/.test(ca) && /برٹش کولمبیا رات دس بجے/.test(ca), ca);
+  // 22 Dec: British Columbia stays on UTC-7 all year from November 2026 (time zone data in Chrome and Node), so 9 AM there is 9 PM PKT.
+  ok('Z1 Canada: east 7 PM and British Columbia 9 PM', /مشرقی کینیڈا شام سات بجے/.test(ca) && /برٹش کولمبیا رات نو بجے/.test(ca), ca);
   ok('Z2 Australia: east 3 AM and west 6 AM PKT', /مشرقی آسٹریلیا رات تین بجے/.test(au) && /مغربی آسٹریلیا صبح چھ بجے/.test(au), au);
   ok('Z3 US unchanged', /مشرقی امریکہ شام سات بجے/.test(us) && /کیلیفورنیا رات دس بجے/.test(us), us);
   ok('Z4 single-zone country unchanged', /وقت: دوپہر دو بجے/.test(gb) && !/مشرقی/.test(gb), gb);

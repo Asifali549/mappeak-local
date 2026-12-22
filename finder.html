@@ -244,6 +244,7 @@ San Angelo, TX</textarea>
     <label>روزانہ کی زیادہ سے زیادہ تلاش</label>
     <input id="dayLimit" class="en" type="number" value="25">
     <label class="check"><input type="checkbox" id="urgentOnly"> صرف فوری مسئلے والے کاروبار دکھائیں</label>
+    <label class="check"><input type="checkbox" id="claimOnly"> صرف وہ کاروبار دکھائیں جن کا شاید کلیم نہیں ہوا</label>
     <label class="check"><input type="checkbox" id="needWeb" checked> صرف ویب سائٹ والے کاروبار (ای میل ویب سائٹ سے ملتی ہے)</label>
     <div class="stat" style="margin-top:12px">
       <span class="pill">آج کی تلاش: <b class="en" id="todayCount">0</b></span>
@@ -1018,7 +1019,8 @@ function visibleLeads(){
     var q = findQ.toLowerCase().replace(/^#/, "");
     return { list: leads.filter(function(L){ return (L.country||"US") === c && (String(L.no) === q || String(L.name||"").toLowerCase().indexOf(q) >= 0); }), hidden: 0, find: true };
   }
-  var vis = leads.filter(function(L){ return (L.country||"US") === c && (!only || urgentOf(L).length); });
+  var conly = !!($("claimOnly") && $("claimOnly").checked);
+  var vis = leads.filter(function(L){ return (L.country||"US") === c && (!only || urgentOf(L).length) && (!conly || claimHint(L) || (L.manual && L.manual.unclaimed === "yes")); });
   if(showAllLeads) return { list: vis, hidden: 0 };
   var run = lastRunIds(c), pool = run ? vis.filter(function(L){ return run[L.id]; }) : vis;   // after a search: only that search's businesses (older ones one tap away)
   var top = pool.filter(function(L){ return !L.sent; }).slice(0, TOP_N);
@@ -1032,6 +1034,22 @@ function lastRunIds(c){
 function startRun(c){ store.set("mp_lastRun", JSON.stringify({ c: c, ids: [], t: Date.now() })); }
 function addRun(id){ try{ var r = JSON.parse(store.get("mp_lastRun", "null")); if(!r || !Array.isArray(r.ids)) return; if(r.ids.indexOf(id) < 0) r.ids.push(id); r.ids = r.ids.slice(-500); store.set("mp_lastRun", JSON.stringify(r)); }catch(e){} }
 function shownLeads(){ return visibleLeads().list.filter(function(L){ return !L.sent; }); }
+/* "maybe not claimed" (22 Dec, owner asked): Google does not say whether a listing is claimed, but only a claimed listing can
+   have photos uploaded under the business's own name. In 25 copied lists (263 leads) none of the 32 leads with owner photos had a
+   claim button, while at least 13 of 36 without owner photos did (40 of 44 "yes" answers also had no website). Only a hint:
+   the owner checks the claim button on Maps; an answer by hand always wins. Old saved leads (no photo data): no hint. */
+function claimHint(L){
+  var m = L.manual || {};
+  if(m.unclaimed) return false;   // checked by hand: the answer wins
+  if(L.oph !== 0) return false;   // owner photos (claimed) or no photo data
+  if(lifeOf(L).k === "dead") return false;
+  return true;
+}
+function claimHintWhy(L){ return "no photos from the owner" + (safeUrl(L.website) ? "" : ", no website"); }
+function claimBadge(L){
+  if(!claimHint(L)) return "";
+  return '<span class="pill" style="background:#16a34a;color:#fff" title="' + esc(claimHintWhy(L)) + '">شاید کلیم نہیں، چیک کریں</span>';
+}
 /* how well a lead fits a one-person service: mobile number, one shop, Urdu, a clear gap to fix (lower = better) */
 function fitOf(L){
   var f = 0, pk = phoneKind(L);
@@ -1048,6 +1066,7 @@ function fitOf(L){
     if(isNewBiz(L)) f -= 250;   // new business: needs the whole profile set up
     if(L.issues.indexOf("recentBadReview") >= 0) f -= 200;   // a fresh 1-2 star review hurts right now
   }
+  if(claimHint(L)) f -= safeUrl(L.website) ? 350 : 450;   // maybe not claimed: the easiest first talk (no website makes it likelier)
   return f;
 }
 function claudeText(){
@@ -1071,6 +1090,7 @@ function claudeText(){
     else if(life.k === "cared") flags.push("OWNER LOOKS AFTER PROFILE (" + life.why.join("; ") + ")");
     if(L.sab) flags.push("SERVICE-AREA BUSINESS (no public address)");
     if(isNewBiz(L) && life.k !== "dead") flags.push("NEW BUSINESS (first review " + Math.floor((Date.now() - L.fr) / 864e5) + " days ago)");
+    if(claimHint(L)) flags.push("MAYBE UNCLAIMED (" + claimHintWhy(L) + "; check the claim button on Maps)");
     var man = [];
     if(m.unclaimed) man.push("claim button visible: " + m.unclaimed);
     if(m.replies) man.push("owner replies to reviews: " + m.replies);
@@ -1236,13 +1256,14 @@ function render(keepOrder){
       '<div style="flex:1;min-width:0"><div class="name"><span class="leadno en">#'+L.no+'</span>'+esc(L.name)+'</div>'+
       '<div class="meta en" style="text-align:left">'+esc(L.address || ("Service area · " + (L.town||"")))+'</div>'+
       '<div class="stat" style="margin-top:4px"><span class="pill">ریٹنگ <b class="en">'+(L.rating==null?"-":L.rating)+'</b></span>'+
-      '<span class="pill">ریویو <b class="en">'+L.reviews+'</b></span>'+(urgentOf(L).length ? '<span class="pill" style="background:var(--bad);color:#fff">فوری</span>' : '')+(L.auto ? '<span class="pill">خودکار</span>' : '')+badPill(L)+bigBadge(L)+lifeBadge(L)+adTagBadge(L)+mailBadge(L)+speedBadge(L)+riskBadge(L)+lawBadge(L)+(L.manual && L.manual.ads === "yes" ? '<span class="pill" style="color:var(--good)">فیس بک اشتہار چل رہے ہیں</span>' : '')+'</div></div></div>'+
+      '<span class="pill">ریویو <b class="en">'+L.reviews+'</b></span>'+(urgentOf(L).length ? '<span class="pill" style="background:var(--bad);color:#fff">فوری</span>' : '')+(L.auto ? '<span class="pill">خودکار</span>' : '')+badPill(L)+bigBadge(L)+claimBadge(L)+lifeBadge(L)+adTagBadge(L)+mailBadge(L)+speedBadge(L)+riskBadge(L)+lawBadge(L)+(L.manual && L.manual.ads === "yes" ? '<span class="pill" style="color:var(--good)">فیس بک اشتہار چل رہے ہیں</span>' : '')+'</div></div></div>'+
       '<div class="body"><b>غلطیاں:</b><ul>'+urIssues+'</ul>'+
       '<div class="en" style="text-align:left;font-size:15px">'+(L.phone?esc(L.phone)+" &middot; ":"")+(safeUrl(L.website)?'<a target="_blank" rel="noopener" href="'+esc(safeUrl(L.website))+'">Website</a>':'No website')+'</div>'+
       compLine(L)+aiLine(L)+
       (shots[L.id] ? '<div style="margin-top:8px"><div class="hint" style="margin:0 0 4px">ان کی ویب سائٹ موبائل پر ایسی دکھتی ہے:</div><img alt="" src="'+shots[L.id]+'" style="max-width:150px;border:1px solid #ccd;border-radius:8px"></div>' : '')+
       '<div class="manual"><b>گوگل میپس کھول کر یہ چیزیں دیکھیں:</b>'+
       q("کیا لسٹنگ پر کلیم کرنے کا بٹن نظر آتا ہے؟", "unclaimed")+
+      (L.oph > 0 && !(L.manual && L.manual.unclaimed) ? '<div class="hint" style="margin:2px 0 6px">مالک نے خود تصویریں لگائی ہیں، اس لیے یہ تقریباً یقیناً کلیم شدہ ہے۔</div>' : '')+
       q("کیا مالک نے ریویو کے جواب دیے ہیں؟", "replies")+
       q("کیا پچھلے مہینے میں کوئی پوسٹ ہے؟", "posts")+
       (L.website && !L.parked && !/fbAsSite/.test(L.issues.join(",")) ?
@@ -1305,6 +1326,7 @@ function render(keepOrder){
     var runIds = lastRunIds(curC) || {}, runPend = leads.filter(function(L){ return runIds[L.id] && L.website && (L.speed == null || L.risk == null || !L.exp); }).length;
     var none = document.createElement("p"); none.className = "hint"; none.id = "runEmpty";
     none.textContent = (onlyUrgent && runPend) ? "ویب سائٹ کی جانچیں ابھی جاری ہیں۔ دو تین منٹ رکیں، اس سرچ کے فوری مسئلے والے خود یہاں آ جائیں گے۔"
+      : $("claimOnly").checked ? "اس سرچ میں کسی پر \"شاید کلیم نہیں\" والا نشان نہیں۔ سب دیکھنے کے لیے اوپر \"صرف وہ کاروبار دکھائیں جن کا شاید کلیم نہیں ہوا\" کا نشان ہٹا دیں۔"
       : "اس سرچ میں کوئی نئی لیڈ نہیں ملی (یا سب کو پیغام جا چکا)۔ دوسرا کام یا دوسرا شہر سرچ کریں۔";
     box.insertBefore(none, box.firstChild);
   }
@@ -2257,6 +2279,8 @@ $("undoBtn").onclick = function(){ var f = undoFn; undoFn = null; $("undoBar").h
 $("undoX").onclick = function(){ undoFn = null; $("undoBar").hidden = true; };
 $("leadFind").oninput = function(){ findQ = ($("leadFind").value||"").trim(); render(true); };
 $("urgentOnly").onchange = function(){ store.set("mp_urgentOnly", $("urgentOnly").checked ? "1" : "0"); render(); };
+$("claimOnly").checked = store.get("mp_claimOnly", "0") === "1";   // device-only, not synced
+$("claimOnly").onchange = function(){ store.set("mp_claimOnly", $("claimOnly").checked ? "1" : "0"); render(); };
 /* ---------- follow-ups: one polite reminder 4 days after the first message ---------- */
 var follows = []; try{ follows = JSON.parse(store.get("mp_follow","[]")) || []; }catch(e){ follows = []; }
 /* cards removed by "واپس لیں": id -> time, synced (latest time wins), so the other device does not bring them back */
