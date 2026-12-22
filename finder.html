@@ -926,10 +926,18 @@ function adTagBadge(L){
 var BIGWORD_RE = /(group|holding|franchis|brands|hospitality|corporat|enterprises)/i;
 var CHAINPATH_RE = /\/(locations?|branches|branch|stores?|store-locator|outlets?)\/[^\/?#]+/i;
 var NAME_GENERIC = /^(the|and|of|restaurant|restaurants|cafe|cafeteria|grill|kitchen|food|foods|sweets|bakery|shop|store|stores|mart|market|supermarket|grocery|center|centre|services?|company|co|llc|inc|ltd|fzco|fze|est|trading|plumbing|plumber|plumbers|roofing|roofers?|electric|electrical|electrician|hvac|heating|cooling|air|locksmith|garage|door|doors|towing|tow|auto|repair|repairs|workshop|car|cars|pest|control|water|damage|cargo|tailor|tailors|tailoring|barber|barbershop|salon|mobile|phones?|building|materials|solar|energy|best|new|royal|golden|star|city|super|al|el|bin|khan|ali|ahmed|ahmad|muhammad|mohammed|mohammad|malik|pakistani|pakistan|lahore|lahori|karachi|peshawar|peshawari|quetta|multan|multani|islamabad|punjab|punjabi|sindh|sindhi|kashmir|kashmiri|khyber|hazara|hazarah|pathan|swat|hyderabadi|desi|darbar|palace|house|corner|hotel|cafe|cafeteria|biryani|karahi|tikka|kabab|kebab|kababs|tandoor|dhaba|nihari|sajji|haleem|chaudhary|chaudhry|madina|madinah|makkah|haram|noor|original|famous|special|public|family|darbaar|cuisine|cousine|restaurent|branch|first|second|third|مطعم|كافتيريا|مطاعم|american|national|united|premier|quick|pro|express|smith|johnson)$/;
+/* 22 Dec (owner found): common Arabic shop words ("مركز", "ورشة", "لصيانة السيارات"...) made every Madinah workshop look like one
+   chain ("same name as 16 other results"). Checked without the article "ال" / "لل". */
+var AR_GENERIC = /^(مركز|مراكز|ورشة|ورشه|ورش|صيانة|صيانه|لصيانة|لصيانه|سيارات|سياره|سيارة|مؤسسة|مؤسسه|شركة|شركه|محل|محلات|معرض|خدمات|لخدمات|خدمة|كهرباء|كهربا|كهربائي|ميكانيك|ميكانيكا|اخصائي|أخصائي|تبريد|مكيفات|تكييف|زجاج|لزجاج|حديث|حديثة|مملكة|مملكه|فني|فنية|ذهبي|ذهبية|نجوم|نجمة|شيخ|فرع|قطع|غيار|بنشر|كفرات|اطارات|إطارات|تشليح|سطحة|سطحه|مغسلة|حلاق|خياط|بقالة|تموينات|مخبز|بوفية|مطعم|مطاعم|كافتيريا|فحص|كمبيوتر|عام|عامة|متخصص|المتخصص|متكامل|متكاملة|سريع|السريع|اوتو|أوتو|كار|موبايل|جوال|جوالات)$/;
+function genericWord(w){
+  if(NAME_GENERIC.test(w) || AR_GENERIC.test(w)) return true;
+  var b = w.replace(/^(ال|لل)/, "");
+  return b !== w && (b.length < 3 || AR_GENERIC.test(b) || NAME_GENERIC.test(b));
+}
 function nameKey(L){
   var addr = String(L.address||"").toLowerCase();
   var t = String(L.name||"").toLowerCase().split(/\s[-|–(]\s?|\(|\|/)[0].split(/[^a-z0-9؀-ۿ]+/).filter(function(w){
-    return w.length >= 4 && !NAME_GENERIC.test(w) && addr.indexOf(w) < 0; });
+    return w.length >= 4 && !genericWord(w) && addr.indexOf(w) < 0; });
   return t[0] || "";
 }
 var BIGIDX = null;   // counts of websites and name words across all results; rebuilt on every render / copy
