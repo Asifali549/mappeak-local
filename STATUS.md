@@ -1,8 +1,14 @@
 # MapPeak Local: lead status (update at the end of each working day)
 
-Last updated: 9 November 2026, evening (Pakistan time). Older sections below are history.
+Last updated: 22 December 2026, evening (Pakistan time). Older sections below are history.
 
 **This repo is public. Never write emails, phone numbers or other contact details here.** Contacts live only in the tool's Client Follow-up list.
+
+## 22 Dec (paying clients so far)
+- **#594 Al reqa (Yanbu, Saudi):** agreed 18 Dec to 99 SAR first month + 50 SAR a month. Manager invite to the MapPeak Gmail not yet received; he said he would try the steps. If still stuck, guide him on a WhatsApp call.
+- **#3397 Al Raqmiya auto electric + AC (Jeddah workshop):** agreed 21 Dec to a full profile fix for 99 SAR (regular 199), paid after the work. The man on WhatsApp manages the profile ("عندي"); he first offered 50 from his own pocket after the owner said too expensive. Hours: Sat-Thu 8 AM-11 PM, Fri 3 PM-10 PM. Services he listed: auto electrical, AC, computer diagnosis, freon refill, car inspection, pre-purchase check, engine and gearbox overhaul, general maintenance, all car makes. He sent shop photos and videos for the profile. Waiting for the Manager invite.
+- Makkah workshops messaged 22 Dec: #3718 #3702 #3694 #3700 #3710 #3715, and #3693 with a custom note (a praising review given 1 star by mistake: ask the customer to correct it, never promise removal).
+- Voice notes: playing a WhatsApp voice note into the Claude app's own mic gives readable Arabic text (works without any setting change); Claude translates and drafts the reply.
 
 ## 10-11 Nov
 **Growth plan agreed 11 Nov** (see LEADS_ROUTINE.md top): Gulf Urdu-speaking shops on WhatsApp are the main lane (8-10 a day, free review QR card as the first offer), Western cold email only for urgent problems (max 2 a day), one forum reply a day, proof first (Meer Taqi job), five numbers a day. Tool fixes 11 Nov: number reuse, outside-review faults (sent marks, undo, damaged data, weekends), review QR card button.
