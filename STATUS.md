@@ -1,8 +1,18 @@
 # MapPeak Local: lead status (update at the end of each working day)
 
-Last updated: 22 December 2026, evening (Pakistan time). Older sections below are history.
+Last updated: 23 December 2026, night (Pakistan time). Older sections below are history.
 
 **This repo is public. Never write emails, phone numbers or other contact details here.** Contacts live only in the tool's Client Follow-up list.
+
+## 23 Dec
+- **#3397:** Manager invite accepted 23 Dec; Google verification processing (up to 5 days). No edits until verified; content being prepared. Before baseline recorded (not verified, one category, no description/posts/replies, not in top 60 for "كهرباء سيارات جدة"). Job checklist doc made: "MapPeak Local: کلائنٹ کے کام کی فہرست" (Claude Docs).
+- **#2892 (Riyadh workshop):** replied, wants the "Located in" link removed; sent DIY claim steps + offer to do it as Manager. Waiting.
+- **Pakistan dentists (new lane, local trust "from Jampur"):** GMB Everywhere Local Scan on Rajanpur + Jampur (claim status, services, hours) matched with the Maps list (phones kept only on his PC/tool). 17 clinics ready: Rajanpur 9 to send 24 Dec (experiment: 5 English / 4 Urdu), Jampur 8 on 25 Dec (Urdu + 30-sec voice note; 2 get the QR card first). Tag each in the tool note ("تجربہ: ..."); count replies 27 Dec evening.
+- Message style agreed: true praise from their own reviews first, then the gap, solution, gift; "rival could claim it and damage your reputation"; "chance of ranking higher goes up" (never a promise); line asking the counter staff to pass it to the doctor.
+- Strong signals to look for in every list: wrongly closed / wrong hours, no phone, fake "24 hours", duplicate profiles, keyword-stuffed rival names (report via Google's form, no promise), pin/address only a plus code.
+- GMB Everywhere: free plan limits not published ("audit views this cycle" counter); paid $30/mo or $15/mo yearly. Do not pay now. Free rank check from another city: Chrome DevTools > Sensors > Location.
+- Tool fix 23 Dec: undo bar really hides (commit 1faeb43).
+- Advice: competitive Western niches only in January, after the #3397 before/after case study.
 
 ## 22 Dec (paying clients so far)
 - **#594 Al reqa (Yanbu, Saudi):** agreed 18 Dec to 99 SAR first month + 50 SAR a month. Manager invite to the MapPeak Gmail not yet received; he said he would try the steps. If still stuck, guide him on a WhatsApp call.
