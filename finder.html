@@ -2038,7 +2038,7 @@ $("goName").onclick = async function(){
     found.forEach(function(p){
       addRun(p.id);
       if(leads.some(function(L){ return L.id === p.id; })) return;
-      var L = toLead(p, q, ctry); L.byName = true; leads.unshift(L); added++;
+      var L = toLead(p, q, ctry); L.byName = true; leads.push(L); added++;
     });
     found.forEach(function(p){   // businesses looked up by name are watched for suspension too
       var had = !!watch[p.id]; addWatch(p, cityFromAddr(toLead(p, q, ctry)) || q);
@@ -2183,7 +2183,7 @@ function importLeads(mapsText, scanText, town, ctry0){
       if(old.country !== L.country){ old.country = L.country; old.mail = L.mail; old.urd = L.urd; }   // fixes a lead saved under the wrong country
       if(L.manual.unclaimed && !(old.manual && old.manual.unclaimed)){ old.manual = old.manual || {}; old.manual.unclaimed = L.manual.unclaimed; }
       old.ut = Date.now(); res.updated++; res.ids.push(old.id);
-    } else { L.ut = Date.now(); leads.unshift(L); res.added++; res.ids.push(L.id); }
+    } else { L.ut = Date.now(); leads.push(L); res.added++; res.ids.push(L.id); }
   });
   return res;
 }
@@ -3894,7 +3894,10 @@ function mergeLeads(a, b, seenV){
   });
   pn.leads.forEach(function(L){ ids[L.id] = 1; if(oldNo[L.id] && (!L.no || oldNo[L.id] < L.no)) L.no = oldNo[L.id]; });   // one business, one number on both devices
   po.leads.forEach(function(L){ if(L && L.id && !ids[L.id] && (L.sent || seen.indexOf(L.id) < 0)){ pn.leads.push(L); ids[L.id] = 1; } });
-  pn.leads = pn.leads.slice(-300);
+  if(pn.leads.length > 300){   // 26 Dec (bug, owner found): keep the 300 newest by number. The list is saved sorted best first, so "the last 300" cut the best new leads (pasted cards vanished after the Sync)
+    var keep = {}; pn.leads.slice().sort(function(x, y){ return (+y.no || 1e12) - (+x.no || 1e12); }).slice(0, 300).forEach(function(L){ keep[L.id] = 1; });
+    pn.leads = pn.leads.filter(function(L){ return keep[L.id]; });
+  }
   pn.noMax = Math.max(+pn.noMax || 0, +po.noMax || 0);   // the highest number either device gave out
   return { v: JSON.stringify(pn), t: nw.t };
 }
