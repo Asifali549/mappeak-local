@@ -86,6 +86,20 @@ const SCAN = JSON.stringify([
   await p.locator('#results .lead').filter({ has: p.locator('.name', { hasText: 'Rehmat Dental' }) }).first().locator('[data-a="urdu"]').click(); await p.waitForTimeout(150);
   const km = await p.evaluate(() => navigator.clipboard.readText());
   ok('I24 Rehmat Dental: claim, 24 hours and "not a single review" (never "only 0 reviews")', /24 گھنٹے کھلا/.test(km) && /ایک بھی ریویو نہیں/.test(km) && !/صرف 0/.test(km) && /کلیم/.test(km), km.slice(0, 700));
+  // 26 Dec bug (owner found): pasted while USA was selected with "urgent only" on -> saved as US and hidden
+  await p.evaluate(() => localStorage.removeItem('mp_leads')); await p.reload(); await p.waitForTimeout(600);
+  await p.selectOption('#country', 'US'); await p.waitForTimeout(200);
+  await p.evaluate(() => { document.getElementById('impBox').open = true; const u = document.getElementById('urgentOnly'); if (u && !u.checked) u.click(); });
+  await p.fill('#impMaps', MAPS); await p.fill('#impScan', ''); await p.click('#impGo'); await p.waitForTimeout(600);
+  const us = await p.evaluate(() => ({ c: document.getElementById('country').value, urgent: document.getElementById('urgentOnly').checked, cs: JSON.parse(localStorage.getItem('mp_leads')).leads.map(l => l.country), cards: document.querySelectorAll('#results .lead').length }));
+  ok('I26 country comes from the +92 numbers, the country box switches to Pakistan, urgent-only is turned off, cards show', us.c === 'PK' && !us.urgent && us.cs.every(c => c === 'PK') && us.cards >= 5, JSON.stringify(us));
+  // a lead already saved under the wrong country is fixed by pasting again
+  await p.evaluate(() => { const o = JSON.parse(localStorage.getItem('mp_leads')); o.leads.forEach(l => l.country = 'US'); localStorage.setItem('mp_leads', JSON.stringify(o)); });
+  await p.reload(); await p.waitForTimeout(600); await p.evaluate(() => { document.getElementById('impBox').open = true; });
+  await p.fill('#impMaps', MAPS); await p.click('#impGo'); await p.waitForTimeout(600);
+  const fx = await p.evaluate(() => JSON.parse(localStorage.getItem('mp_leads')).leads.map(l => l.country));
+  ok('I27 pasting again moves wrongly saved leads back to Pakistan', fx.length === 7 && fx.every(c => c === 'PK'), fx.join(','));
+  ok('I28 the message says the cards are below', /کارڈ نیچے نتیجوں میں ہیں/.test(await p.textContent('#impLog')));
   ok('I20 no page errors', errs.length === 0, errs.join(' | '));
   console.log(res.join('\n')); await b.close();
 })();

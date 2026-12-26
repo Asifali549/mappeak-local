@@ -2138,13 +2138,27 @@ function parseLocalScan(text){
   if(hours) hours.data.forEach(function(v, i){ var x = +hours.labels[i]; if(rank[x] && map[rank[x]]) map[rank[x]].hToday = +v || 0; });
   return { map: map, claimKnown: got.claim };
 }
-function importLeads(mapsText, scanText, town, ctry){
+/* 26 Dec (bug, owner found): Pakistani clinics pasted while "USA" was selected were saved as US leads and hidden.
+   The phone's country code now decides the country; the selected country is only the fallback. */
+function phoneCountry(ph){
+  var d = String(ph||"").trim(); if(!/^\+/.test(d)) return "";
+  d = d.replace(/\D/g, "");
+  var best = "", len = 0;
+  Object.keys(DIAL).forEach(function(c){ var code = DIAL[c]; if(d.indexOf(code) === 0 && code.length > len){ best = c; len = code.length; } });
+  return best;
+}
+function importLeads(mapsText, scanText, town, ctry0){
   var list = parseMapsList(mapsText), scan = scanText && scanText.trim() ? parseLocalScan(scanText) : null;
   var res = { added: 0, updated: 0, total: list.length, scanBad: !!(scanText && scanText.trim() && !scan), noClaim: !!(scan && !scan.claimKnown), ids: [] };
   if(!list.length) return res;
   var byPhone = {};
   list.forEach(function(e){ var d = e.phone.replace(/\D/g, ""); if(d) (byPhone[d] = byPhone[d] || []).push(e.name); });
+  res.countries = {};
+  var tally = {}; list.forEach(function(e){ var c = phoneCountry(e.phone); if(c) tally[c] = (tally[c] || 0) + 1; });
+  var major = Object.keys(tally).sort(function(a, b){ return tally[b] - tally[a]; })[0];
+  if(major) ctry0 = major;   // a line without a number goes with the rest of the list
   list.forEach(function(e){
+    var ctry = phoneCountry(e.phone) || ctry0; res.countries[ctry] = (res.countries[ctry] || 0) + 1;
     var digits = e.phone.replace(/\D/g, "");
     var id = "imp_" + impHash(impKey(e.name) + "|" + digits);
     var sc = scan ? scan.map[impKey(e.name)] : null;
@@ -2166,6 +2180,7 @@ function importLeads(mapsText, scanText, town, ctry){
     var old = curLead(L);
     if(old){
       ["quote","h24","cats","svc","dupNames"].forEach(function(k){ if(L[k] != null) old[k] = L[k]; });
+      if(old.country !== L.country){ old.country = L.country; old.mail = L.mail; old.urd = L.urd; }   // fixes a lead saved under the wrong country
       if(L.manual.unclaimed && !(old.manual && old.manual.unclaimed)){ old.manual = old.manual || {}; old.manual.unclaimed = L.manual.unclaimed; }
       old.ut = Date.now(); res.updated++; res.ids.push(old.id);
     } else { L.ut = Date.now(); leads.unshift(L); res.added++; res.ids.push(L.id); }
@@ -2179,9 +2194,15 @@ $("impGo").onclick = function(){
   if(!($("impMaps").value || "").trim()){ $("impLog").textContent = "پہلے گوگل میپس کی لسٹ پیسٹ کریں۔"; return; }
   var r = importLeads($("impMaps").value, $("impScan").value, town, ctry);
   if(!r.total){ $("impLog").textContent = "اس متن میں کوئی کاروبار نہیں ملا۔ پہلی لائن کا نتیجہ پورا پیسٹ کریں۔"; return; }
+  var cs = Object.keys(r.countries || {}).sort(function(a, b){ return r.countries[b] - r.countries[a]; });
+  if(cs[0] && cs[0] !== ctry && [].some.call($("country").options, function(o){ return o.value === cs[0]; })){ $("country").value = cs[0]; applyCountry(false); ctry = cs[0]; }
+  if($("urgentOnly").checked){ $("urgentOnly").checked = false; store.set("mp_urgentOnly", "0"); }   // pasted leads are not judged by website checks: show all of them
+  if($("claimOnly") && $("claimOnly").checked){ $("claimOnly").checked = false; store.set("mp_claimOnly", "0"); }
   showAllLeads = false; startRun(ctry); r.ids.forEach(addRun);
   render(true);
-  $("impLog").textContent = "کل " + r.total + " کاروبار: " + r.added + " نئے، " + r.updated + " پہلے سے تھے۔" +
+  setTimeout(function(){ var rs = $("results"); if(rs && rs.scrollIntoView) rs.scrollIntoView({ behavior: "smooth", block: "start" }); }, 150);   // owner asked: go straight to the new cards
+  toast("کارڈ نیچے بن گئے ہیں");
+  $("impLog").textContent = "کل " + r.total + " کاروبار: " + r.added + " نئے، " + r.updated + " پہلے سے تھے۔ کارڈ نیچے نتیجوں میں ہیں۔" +
     (r.scanBad ? " Local Scan والا متن پڑھا نہیں جا سکا، دوبارہ پوری لائن کا نتیجہ پیسٹ کریں۔" : "") +
     (r.noClaim ? " کلیم کا پتہ نہیں چلا: Local Scan میں Misc والا ٹیب کھول کر دوسری لائن دوبارہ چلائیں۔" : "");
   $("impMaps").value = ""; $("impScan").value = "";

@@ -83,6 +83,7 @@ Site: https://asifali549.github.io/mappeak-local/ (GitHub Pages, this repo). No 
   - Reply book: + "تصدیق کی ویڈیو رد ہو گئی" and "خود کلیم کیسے کریں"; Arabic texts for these and the Manager steps; Arabic-named Gulf clients see Arabic first. Test: tests/bookar.test.js.
   - Job checklist (14 steps, f.chk) in quoted/won cards + before/after text (f.bef/f.aft) -> before/after PNG. Test: tests/job.test.js.
   - tests/fuundo.test.js runs on a fixed Wednesday clock (it failed every weekend).
+  - Fix 26 Dec (owner found): pasted Pakistani clinics were saved as US leads (USA was selected) and hidden by "urgent only". Now the phone country code decides each lead's country (phoneCountry, DIAL; a line without a number follows the majority), the country box switches to it, urgent-only and claim-only are turned off, pasting again fixes leads saved under the wrong country, and the page scrolls to the new cards. Test: tests/import.test.js I26-I28.
   - Lesson: test data must use made-up names and numbers, never real leads' phone numbers (public repo; a push was blocked for this on 26 Dec).
 - Today card also shows a weekly backup reminder (download the client list) when this device hasn't exported it for 7 days.
 - Work rule: do all lead work in ONE main chat; before any email, search Gmail for the company name to avoid sending twice.
