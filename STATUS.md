@@ -1,8 +1,12 @@
 # MapPeak Local: lead status (update at the end of each working day)
 
-Last updated: 23 December 2026, night (Pakistan time). Older sections below are history.
+Last updated: 26 December 2026 (Pakistan time). Older sections below are history.
 
 **This repo is public. Never write emails, phone numbers or other contact details here.** Contacts live only in the tool's Client Follow-up list.
+
+## 26 Dec
+- Tool update (owner asked): WhatsApp Business direct links, paste-to-leads (Maps + Local Scan), new first-message style, danger signals, experiment counts and 7-day numbers, reply book video/claim + Arabic, job checklist and before/after picture. 511 tests pass.
+- 24-25 Dec: 9 Rajanpur and 8 Jampur dentists messaged (experiment: English / Urdu / text and voice). #3397 video verification rejected 25 Dec; new-video steps sent. A forum reply was marked recommended.
 
 ## 23 Dec
 - **#3397:** Manager invite accepted 23 Dec; Google verification processing (up to 5 days). No edits until verified; content being prepared. Before baseline recorded (not verified, one category, no description/posts/replies, not in top 60 for "كهرباء سيارات جدة"). Job checklist doc made: "MapPeak Local: کلائنٹ کے کام کی فہرست" (Claude Docs).

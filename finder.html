@@ -166,6 +166,7 @@ a{color:var(--brand)}
     <summary>Client Follow-up (<span class="en" id="pipeDue">0</span> سے آج رابطہ کرنا ہے)</summary>
     <p class="hint">جس کا جواب آ جائے وہ یہاں آتا ہے۔ ہر قدم کا بٹن دبائیں: جواب آیا، Price بتا دی، Payment مل گئی۔ ٹول خود بتائے گا کہ اگلا رابطہ کب کرنا ہے۔</p>
     <div class="btns"><button class="btn btn-sm" id="copyPipe" style="width:auto">سب Follow-up Claude کے لیے کاپی کریں</button></div>
+    <details id="expBox" style="margin:8px 0"><summary style="font-size:16px">تجربوں کا حساب (کس طریقے سے کتنے جواب آئے)</summary><div id="expTable"></div></details>
     <div id="pipeList"></div>
     <details style="margin-top:10px">
       <summary style="font-size:16px">نیا گاہک ہاتھ سے شامل کریں (کمیونٹی، ریڈٹ، واٹس ایپ)</summary>
@@ -225,6 +226,19 @@ a{color:var(--brand)}
       <button class="btn" id="goName">نام سے تلاش کریں</button>
     </div>
     </div>
+    <details id="impBox" style="background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:10px 12px;margin:10px 0">
+    <summary style="cursor:pointer;font-weight:600">پیسٹ سے لیڈ بنائیں (گوگل میپس کی لسٹ اور Local Scan)</summary>
+    <p class="hint">پی سی پر: گوگل میپس میں سرچ کریں، لسٹ آخر تک اسکرول کریں، F12 > Console میں پہلی لائن چلائیں اور یہاں پیسٹ کریں۔ پھر Local Scan چلائیں، سارے ٹیب ایک بار کھولیں (Services, Business Hours, Attributes, Misc)، اسی ٹیب کے Console میں دوسری لائن چلائیں اور نیچے پیسٹ کریں۔ پیسہ نہیں لگتا، گوگل کی کوئی تلاش خرچ نہیں ہوتی۔</p>
+    <div class="btns"><button class="btn2 btn-sm" id="impCopy1">پہلی لائن کاپی کریں</button><button class="btn2 btn-sm" id="impCopy2">دوسری لائن کاپی کریں</button></div>
+    <label>شہر</label>
+    <input id="impTown" class="en" placeholder="Rajanpur">
+    <label>گوگل میپس کی لسٹ (پہلی لائن کا نتیجہ)</label>
+    <textarea id="impMaps" class="en" rows="4"></textarea>
+    <label>Local Scan کا نتیجہ (دوسری لائن، اختیاری)</label>
+    <textarea id="impScan" class="en" rows="3"></textarea>
+    <div class="btns"><button class="btn" id="impGo">لیڈ بنائیں</button></div>
+    <p class="hint" id="impLog"></p>
+    </details>
     <label>کام کی قسم (انگریزی میں)</label>
     <input id="trade" class="en" value="plumber">
     <label>شہر (ہر لائن میں ایک شہر)</label>
@@ -1000,6 +1014,10 @@ function cleanLeads(list){
     cleanAi(L.ai); cleanAi(L.aiC);
     if(L.ut != null) L.ut = numOr(L.ut, 0);
     if(L.bad != null) L.bad = cleanBad(L.bad);
+    if(L.quote != null) L.quote = String(L.quote).slice(0, 200);   // 26 Dec: pasted-lead fields, kept as plain text/numbers
+    if(L.h24 != null) L.h24 = L.h24 === true;
+    if(L.svc != null) L.svc = Math.max(0, Math.floor(numOr(L.svc, 0)));
+    ["cats","dupNames"].forEach(function(k){ if(L[k] != null) L[k] = Array.isArray(L[k]) ? L[k].slice(0, 12).map(function(x){ return String(x).slice(0, 150); }) : null; });
     return L;
   });
 }
@@ -1100,6 +1118,10 @@ function claudeText(){
     if(L.sab) flags.push("SERVICE-AREA BUSINESS (no public address)");
     if(isNewBiz(L) && life.k !== "dead") flags.push("NEW BUSINESS (first review " + Math.floor((Date.now() - L.fr) / 864e5) + " days ago)");
     if(claimHint(L)) flags.push("MAYBE UNCLAIMED (" + claimHintWhy(L) + "; check the claim button on Maps)");
+    if(L.dupNames && L.dupNames.length) flags.push("SAME PHONE AS: " + L.dupNames.join("; "));
+    if(L.h24) flags.push("SHOWS OPEN 24 HOURS");
+    if(L.svc === 0) flags.push("NO SERVICES LISTED");
+    if(L.quote) flags.push("REVIEW QUOTE: " + L.quote);
     var man = [];
     if(m.unclaimed) man.push("claim button visible: " + m.unclaimed);
     if(m.replies) man.push("owner replies to reviews: " + m.replies);
@@ -1265,7 +1287,7 @@ function render(keepOrder){
       '<div style="flex:1;min-width:0"><div class="name"><span class="leadno en">#'+L.no+'</span>'+esc(L.name)+'</div>'+
       '<div class="meta en" style="text-align:left">'+esc(L.address || ("Service area · " + (L.town||"")))+'</div>'+
       '<div class="stat" style="margin-top:4px"><span class="pill">ریٹنگ <b class="en">'+(L.rating==null?"-":L.rating)+'</b></span>'+
-      '<span class="pill">ریویو <b class="en">'+L.reviews+'</b></span>'+(urgentOf(L).length ? '<span class="pill" style="background:var(--bad);color:#fff">فوری</span>' : '')+(L.auto ? '<span class="pill">خودکار</span>' : '')+badPill(L)+bigBadge(L)+claimBadge(L)+lifeBadge(L)+adTagBadge(L)+mailBadge(L)+speedBadge(L)+riskBadge(L)+lawBadge(L)+(L.manual && L.manual.ads === "yes" ? '<span class="pill" style="color:var(--good)">فیس بک اشتہار چل رہے ہیں</span>' : '')+'</div></div></div>'+
+      '<span class="pill">ریویو <b class="en">'+L.reviews+'</b></span>'+(urgentOf(L).length ? '<span class="pill" style="background:var(--bad);color:#fff">فوری</span>' : '')+(L.auto ? '<span class="pill">خودکار</span>' : '')+badPill(L)+bigBadge(L)+claimBadge(L)+dangerBadge(L)+lifeBadge(L)+adTagBadge(L)+mailBadge(L)+speedBadge(L)+riskBadge(L)+lawBadge(L)+(L.manual && L.manual.ads === "yes" ? '<span class="pill" style="color:var(--good)">فیس بک اشتہار چل رہے ہیں</span>' : '')+'</div></div></div>'+
       '<div class="body"><b>غلطیاں:</b><ul>'+urIssues+'</ul>'+
       '<div class="en" style="text-align:left;font-size:15px">'+(L.phone?esc(L.phone)+" &middot; ":"")+(safeUrl(L.website)?'<a target="_blank" rel="noopener" href="'+esc(safeUrl(L.website))+'">Website</a>':'No website')+'</div>'+
       compLine(L)+aiLine(L)+
@@ -1290,8 +1312,9 @@ function render(keepOrder){
       '<a class="'+(ADLIB_STRONG.indexOf(L.country) >= 0 ? 'btn' : 'btn2')+' btn-sm" style="text-decoration:none;border-radius:10px;width:auto" target="_blank" rel="noopener" href="'+esc(adsUrl(L))+'">فیس بک اشتہار دیکھیں</a>'+
       (gAdsUrl(L) ? '<a class="'+(ADLIB_STRONG.indexOf(L.country) >= 0 ? 'btn' : 'btn2')+' btn-sm" style="text-decoration:none;border-radius:10px;width:auto" target="_blank" rel="noopener" href="'+esc(gAdsUrl(L))+'">گوگل اشتہار دیکھیں</a>' : '')+
       (isWA(L.country)
-        ? (waNum(L.phone, L.country, L.intl) && phoneKind(L) !== "landline" ? '<a class="btn btn-sm" data-a="wa" style="text-decoration:none;border-radius:10px;width:auto" target="_blank" rel="noopener" href="'+esc(waUrl(L))+'">واٹس ایپ کھولیں</a>' : '<span class="pill">موبائل نمبر نہیں، فون کریں</span>')+
+        ? (waNum(L.phone, L.country, L.intl) && phoneKind(L) !== "landline" ? '<a class="btn btn-sm" data-a="wa" style="text-decoration:none;border-radius:10px;width:auto"'+waTarget()+' href="'+esc(waUrl(L))+'">واٹس ایپ کھولیں</a><button class="btn2 btn-sm" data-a="num">نمبر کاپی کریں</button>' : '<span class="pill">موبائل نمبر نہیں، فون کریں</span>')+
           (isGulf(L.country) && !arabicName(L) && !L.urd ? '<button class="btn2 btn-sm" data-a="arab">عربی پیغام کاپی کریں</button>' : '')+
+          (L.country === "PK" ? '<button class="btn2 btn-sm" data-a="pken">انگریزی پیغام کاپی کریں</button>' : '')+
           '<button class="btn2 btn-sm" data-a="urdu">'+(isGulf(L.country) ? (L.urd ? "اردو پیغام کاپی کریں" : arabicName(L) ? "عربی پیغام کاپی کریں" : "انگریزی پیغام کاپی کریں") : "بنیادی پیغام کاپی کریں")+'</button>'+
           (isGulf(L.country) ? '<button class="btn2 btn-sm" data-a="email">ای میل کاپی کریں</button>' : '')
         : '<button class="btn2 btn-sm" data-a="email">ای میل کاپی کریں</button>'+
@@ -1310,10 +1333,12 @@ function render(keepOrder){
       });
     });
     var eb = d.querySelector('[data-a="email"]'); if(eb) eb.onclick = function(){ copy(emailFor(L)); autoSent(L, "ای میل"); };
-    var wb = d.querySelector('[data-a="wa"]'); if(wb) wb.addEventListener("click", function(){ wb.href = waUrl(L); autoSent(L, "پیغام"); });   // fresh text (name may have changed), the link still opens WhatsApp
+    var wb = d.querySelector('[data-a="wa"]'); if(wb) wb.addEventListener("click", function(){ wb.href = waUrl(L); autoSent(L, "پیغام"); });
+    var nb = d.querySelector('[data-a="num"]'); if(nb) nb.onclick = function(){ copy("+" + waNum(L.phone, L.country, L.intl)); toast("نمبر کاپی ہو گیا"); };   // fresh text (name may have changed), the link still opens WhatsApp
     var rb = d.querySelector('[data-a="report"]'); if(rb) rb.onclick = function(){ copy(reportFor(L)); };
     var ub = d.querySelector('[data-a="urdu"]'); if(ub) ub.onclick = function(){ copy(isGulf(L.country) ? gulfMsg(L) : urduMsg(L)); };
     var abt = d.querySelector('[data-a="arab"]'); if(abt) abt.onclick = function(){ copy(arMsg(L)); };
+    var pkb = d.querySelector('[data-a="pken"]'); if(pkb) pkb.onclick = function(){ copy(aeMsg(L)); L.exp = "en"; autoSent(L, "پیغام"); setFollowExp(L, "en"); };
     d.querySelector('[data-a="img"]').onclick = function(){ showReportImage(L); };
     var qb = d.querySelector('[data-a="qr"]'); if(qb) qb.onclick = function(){ showQrCard(L); };
     var bdb = d.querySelector('[data-a="bad"]'); if(bdb) bdb.onclick = function(){ showBadReviews(L, L.bad); };
@@ -1522,13 +1547,35 @@ function msgFacts(L){
 }
 /* 19 Nov (owner asked): the first message names the 2-3 real problems that cost this business customers (short, one line each),
    offers a free detailed check, and keeps the QR card as a gift. Only problems a shop owner cares about (no website-tech or "no website"). */
-var MSG_ORDER = ["unclaimed","noCat","wrongCat","siteParked","siteBroken","phoneMismatch","noHours","hoursMismatch","GAP","ratingLow","noReplies","fewPhotos","stale","reviews10","notInAI"];
+var MSG_ORDER = ["unclaimed","dupProfile","noCat","wrongCat","siteParked","siteBroken","phoneMismatch","h24","noHours","hoursMismatch","GAP","ratingLow","noReplies","fewPhotos","stale","reviews10","plusCode","noServices","notInAI"];   // 26 Dec: + pasted-lead signals
 function compLabel(L){ var n = String(L.comp && L.comp.n || "").trim(); return (!n || n.toLowerCase() === String(cityOf(L)||L.town||"").toLowerCase().trim()) ? "" : n; }
+/* 26 Dec (owner asked): strong, provable problems found in pasted Maps / Local Scan data */
+function isPlusOnly(L){ var a = String(L.address||"").split(",")[0].trim(); return /^[23456789CFGHJMPQRVWX]{4}\+[23456789CFGHJMPQRVWX]{2,3}$/i.test(a); }
+function dangerOf(L){
+  var out = [];
+  if(L.dupNames && L.dupNames.length) out.push("dupProfile");
+  if(L.h24 && isDoc(L)) out.push("h24");
+  if(L.svc === 0) out.push("noServices");
+  if(L.imp && isPlusOnly(L)) out.push("plusCode");
+  return out;
+}
+function dangerBadge(L){
+  var d = dangerOf(L), out = "";
+  if(d.indexOf("dupProfile") >= 0) out += '<span class="pill" style="background:#fde68a;color:#78350f">اسی نمبر پر دوسری پروفائل: ' + esc(L.dupNames.join("، ")) + '</span>';
+  if(d.indexOf("h24") >= 0) out += '<span class="pill" style="background:#fde68a;color:#78350f">"24 گھنٹے کھلا" لکھا ہے، شاید غلط</span>';
+  if(d.indexOf("noServices") >= 0) out += '<span class="pill">کوئی سروس نہیں لکھی</span>';
+  if(d.indexOf("plusCode") >= 0) out += '<span class="pill">پتے کی جگہ صرف کوڈ</span>';
+  if(L.imp) out += '<span class="pill">پیسٹ سے</span>';
+  return out;
+}
+function whoWord(L, lang){ var d = isDoc(L); return lang === "ur" ? (d ? "مریض" : "گاہک") : lang === "ar" ? (d ? "المريض" : "الزبون") : (d ? "patients" : "customers"); }
+function svcEx(L, lang){ if(!/dent|ڈینٹ|أسنان/i.test(String(L.name||"") + " " + String(L.cat||""))) return ""; return lang === "ur" ? " (روٹ کینال، دانت نکالنا، صفائی، فلنگ)" : lang === "ar" ? " (علاج العصب، الخلع، التنظيف، الحشوات)" : " (root canal, extraction, scaling, fillings)"; }
 function msgPoints(L, ur){
   var f = msgFacts(L), out = [], has = {};
   f.iss.forEach(function(k){ has[k] = 1; });
   if(f.claim) has.unclaimed = 1;
   if(f.gap) has.GAP = 1;
+  dangerOf(L).forEach(function(k){ has[k] = 1; });
   MSG_ORDER.forEach(function(k){
     if(out.length >= 3 || !has[k]) return;
     if(k === "reviews10" && f.gap) return;
@@ -1540,7 +1587,7 @@ function msgPoints(L, ur){
 function enPoint(k, L){
   var wc = wrongCatOf(L), cn = compLabel(L);
   switch(k){
-    case "unclaimed": return "the listing is not claimed yet, so you can't reply to reviews or change your number or hours, and someone else could try to claim it";
+    case "unclaimed": return "the listing is not claimed yet, so you can't reply to reviews or change your number or hours, and a rival could try to claim it in their name, change your number or damage your reputation";
     case "noCat": var st = searchTradeOf(L); return "the listing has no main category at all, so Google doesn't know to show you when people search for " + (st.t ? st.t.what : st.words || "a business like yours");
     case "wrongCat": return wc ? "the main category is \"" + L.cat + "\", not \"" + wc.cat + "\", so Google shows you less when people search for " + wc.what : "";
     case "siteParked": return "the website link on your listing opens a \"domain for sale\" page, so customers who tap it can't reach you";
@@ -1553,47 +1600,92 @@ function enPoint(k, L){
     case "noReplies": return "your reviews have no replies from you, and customers notice that";
     case "fewPhotos": return "there are fewer than 5 photos; real photos of your shop and work build trust before a customer calls";
     case "stale": return "there are no new reviews in the last 3 months, so the listing looks less active";
-    case "reviews10": return "you have only " + (L.reviews||0) + " review" + (L.reviews === 1 ? "" : "s") + ", so new customers have little to go on";
+    case "reviews10": if(!L.reviews) return "there is not a single review yet, and new " + whoWord(L) + " usually skip a place with no reviews";
+      return "you have only " + (L.reviews||0) + " review" + (L.reviews === 1 ? "" : "s") + ", so new customers have little to go on";
     case "notInAI": return EN_ISSUE.notInAI;
+    case "dupProfile": return "there is a second profile on your number (\"" + L.dupNames[0] + "\"), so your reviews are split and " + whoWord(L) + " get confused";
+    case "h24": return "Google says you are \"open 24 hours\"; if that is wrong, " + whoWord(L) + " who come at night find you closed and may leave a bad review";
+    case "plusCode": return "the address shows only a code, not a street or road name, so new " + whoWord(L) + " can't find you easily";
+    case "noServices": return "your services" + svcEx(L) + " are not listed on the profile";
   }
   return "";
 }
 function urPoint(k, L){
   var wc = wrongCatOf(L), cn = compLabel(L);
   switch(k){
-    case "unclaimed": return "یہ لسٹنگ ابھی تک کسی کے نام پر کلیم نہیں ہوئی، اس لیے آپ نہ ریویو کا جواب دے سکتے ہیں نہ نمبر یا وقت بدل سکتے ہیں، اور کوئی دوسرا بھی اسے اپنے نام کرنے کی کوشش کر سکتا ہے";
+    case "unclaimed": return "یہ لسٹنگ ابھی تک کسی کے نام پر کلیم نہیں ہوئی، اس لیے آپ نہ ریویو کا جواب دے سکتے ہیں نہ نمبر یا وقت بدل سکتے ہیں، اور کوئی مخالف یا حریف اسے اپنے نام کلیم کر کے آپ کا نمبر بدلنے یا آپ کی ساکھ خراب کرنے کی کوشش کر سکتا ہے";
     case "noCat": var su = searchTradeOf(L); return "گوگل پر آپ کی کوئی بنیادی کیٹیگری ہی نہیں لکھی، اس لیے جب کوئی " + (su.t ? su.t.ur : "آپ والا کام") + " ڈھونڈتا ہے تو گوگل کو پتہ ہی نہیں کہ آپ کو دکھائے";
     case "wrongCat": return wc ? "گوگل پر بنیادی کیٹیگری \"" + L.cat + "\" لکھی ہے، \"" + wc.cat + "\" نہیں، اس لیے جب کوئی " + wc.ur + " ڈھونڈتا ہے تو آپ کم نظر آتے ہیں" : "";
     case "siteParked": return "لسٹنگ پر لگی ویب سائٹ کھولیں تو \"ڈومین برائے فروخت\" کا صفحہ آتا ہے، گاہک آپ تک نہیں پہنچ پاتا";
     case "siteBroken": return "لسٹنگ پر لگی ویب سائٹ کھلتی ہی نہیں، گاہک آپ تک نہیں پہنچ پاتا";
     case "phoneMismatch": return "گوگل اور ویب سائٹ پر فون نمبر الگ الگ ہے، کچھ کالیں غلط نمبر پر جا سکتی ہیں";
-    case "noHours": return "کھلنے اور بند ہونے کا وقت نہیں لکھا، گاہک کو پتہ نہیں چلتا کہ کب فون کرے";
+    case "noHours": return "کھلنے اور بند ہونے کا وقت نہیں لکھا، " + whoWord(L, "ur") + " کو پتہ نہیں چلتا کہ کب فون کرے";
     case "hoursMismatch": return "وقت ویب سائٹ پر لکھا ہے مگر گوگل پر نہیں";
     case "GAP": return "آپ کے " + (L.reviews||0) + " ریویو ہیں، اور قریب والی " + (cn ? cn : "ایک دکان") + " کے " + L.comp.r + "، اس لیے گاہک پہلے انہیں دیکھتا ہے";
     case "ratingLow": return "ریٹنگ " + L.rating + " ہے، چار سے کم ریٹنگ دیکھ کر کئی گاہک آگے نکل جاتے ہیں";
     case "noReplies": return "ریویو کے جواب نہیں دیے گئے، گاہک یہ دیکھتے ہیں";
-    case "fewPhotos": return "تصویریں پانچ سے بھی کم ہیں، دکان اور کام کی اصل تصویریں دیکھ کر گاہک کو بھروسہ ہوتا ہے";
+    case "fewPhotos": return "تصویریں پانچ سے بھی کم ہیں، " + (isDoc(L) ? "کلینک" : "دکان") + " اور کام کی اصل تصویریں دیکھ کر " + whoWord(L, "ur") + " کو بھروسہ ہوتا ہے";
     case "stale": return "تین مہینے سے کوئی نیا ریویو نہیں، لسٹنگ سست لگتی ہے";
-    case "reviews10": return "صرف " + (L.reviews||0) + " ریویو ہیں، نئے گاہک کو فیصلہ کرنے کے لیے کم معلومات ملتی ہیں";
+    case "reviews10": if(!L.reviews) return "ایک بھی ریویو نہیں، اور بغیر ریویو والی جگہ کو نئے " + whoWord(L, "ur") + " اکثر چھوڑ دیتے ہیں";
+      return "صرف " + (L.reviews||0) + " ریویو ہیں، نئے " + whoWord(L, "ur") + " کو فیصلہ کرنے کے لیے کم معلومات ملتی ہیں";
     case "notInAI": return UR_ISSUE.notInAI;
+    case "dupProfile": return "گوگل میپس پر آپ کے نمبر سے ایک اور پروفائل بھی ہے (\"" + L.dupNames[0] + "\")، اس سے ریویو بٹ جاتے ہیں اور " + whoWord(L, "ur") + " الجھ جاتے ہیں";
+    case "h24": return "گوگل پر \"24 گھنٹے کھلا\" لکھا ہے، اگر یہ درست نہیں تو رات کو آنے والا " + whoWord(L, "ur") + " بند دروازہ دیکھ کر برا ریویو دے سکتا ہے";
+    case "plusCode": return "پتے کی جگہ صرف ایک کوڈ لکھا ہے، گلی یا سڑک کا نام نہیں، اس لیے نیا " + whoWord(L, "ur") + " جگہ آسانی سے نہیں ڈھونڈ سکتا";
+    case "noServices": return "پروفائل پر آپ کی سروسز" + svcEx(L, "ur") + " نظر نہیں آتیں";
   }
   return "";
 }
-function urduMsg(L){   // 11 Nov: gift first; 19 Nov (owner asked): plus the 2-3 real problems and a free detailed check
-  var f = msgFacts(L), pts = msgPoints(L, true);
+/* 26 Dec (owner asked, from the dentist messages of 23-25 Dec): true praise first (their own review or stars), a line asking
+   the counter staff to pass it on (clinics), and why it matters: more reviews and a complete profile = a better chance of showing higher */
+function isDoc(L){ return /dent|doctor|\bdr\b|clinic|hospital|medical|surgery|physio|derma|ortho|ڈاکٹر|کلینک|عيادة|طبيب|أسنان/i.test(String(L.name||"") + " " + String(L.cat||"")); }
+function praiseOf(L, lang){
+  var doc = isDoc(L), q = String(L.quote||"").replace(/["\u201c\u201d]/g, "").trim(), r = L.rating, n = L.reviews || 0;
+  var stars = r != null && r >= 4.5 && n > 0;
+  if(lang === "ur"){
+    var who = doc ? "مریض" : "گاہک";
+    if(q && n > 0) return "آپ کے ایک " + who + " نے لکھا ہے: \"" + q + "\"، ماشاءاللہ۔ لیکن گوگل پر آپ کا نام اتنا اوپر نہیں آتا جتنا آپ کے کام کا حق ہے۔";
+    if(stars) return "آپ کے " + who + "وں نے آپ کو " + (r >= 5 ? "پورے پانچ ستارے" : String(r) + " ستارے") + " دیے ہیں" + (n >= 20 ? "، اور " + n + " ریویو ہیں" : "") + "، ماشاءاللہ۔ لیکن گوگل پر آپ کا نام اتنا اوپر نہیں آتا جتنا آپ کے کام کا حق ہے۔";
+    if(!n) return "علاقے کو اچھے " + (doc ? "کلینک" : "کاروبار") + " کی ضرورت ہے، اور آپ یہ خدمت دے رہے ہیں۔ لیکن گوگل پر نئے " + who + " آپ کو ٹھیک سے دیکھ نہیں پاتے۔";
+    return "";
+  }
+  if(lang === "ar"){
+    if(q && n > 0) return "أحد زبائنكم كتب: \"" + q + "\"، ما شاء الله. بس اسمكم في قوقل ما يطلع فوق بالشكل اللي يستاهله شغلكم.";
+    if(stars) return "زبائنكم معطينكم " + (r >= 5 ? "خمس نجوم كاملة" : r + " نجوم") + "، ما شاء الله. بس اسمكم في قوقل ما يطلع فوق بالشكل اللي يستاهله شغلكم.";
+    return "";
+  }
+  var whoE = doc ? "patients" : "customers";
+  if(q && n > 0) return "MashaAllah, one of your " + whoE + " wrote: \"" + q + "\". But on Google your name does not come as high as your work deserves.";
+  if(stars) return "MashaAllah, your " + whoE + " gave you " + (r >= 5 ? "a full 5 stars" : r + " stars") + (n >= 20 ? " across " + n + " reviews" : "") + ". But on Google your name does not come as high as your work deserves.";
+  if(!n) return "Your area really needs good " + (doc ? "clinics" : "businesses") + " like yours, but new " + whoE + " hardly see you on Google.";
+  return "";
+}
+function fwdLine(L, lang){
+  if(!isDoc(L)) return "";
+  return lang === "ur" ? "(اگر یہ نمبر کلینک کا ہے تو براہ کرم یہ پیغام ڈاکٹر صاحب تک پہنچا دیں، ان کے کلینک کی گوگل پروفائل کے بارے میں ضروری بات ہے۔)\n"
+    : "(If this is the clinic's number, kindly pass this message to Doctor Sahib. It is about the clinic's Google profile.)\n";
+}
+var RANK_UR = "جب ریویو بڑھتے ہیں اور ٹائم، سروسز سب پوری لکھی ہوں، تو گوگل آپ کو سرچ میں اوپر دکھانے کا امکان کہیں بڑھ جاتا ہے۔";
+var RANK_EN = "When reviews grow and your timings and services are complete, the chance of Google showing you higher in search goes up a lot.";
+var RANK_AR = "ولما تزيد التقييمات وتكون الأوقات والخدمات كاملة، تزيد فرصة إن قوقل يطلّعكم فوق في البحث.";
+function urduMsg(L){   // 11 Nov: gift first; 19 Nov: plus the 2-3 real problems; 26 Dec: praise, forward line (clinics), ranking chance
+  var f = msgFacts(L), pts = msgPoints(L, true), doc = isDoc(L);
   var me = ($("myIntroUr").value||"").trim() || "محمد آصف رضا";
+  var place = doc ? "کلینک" : "دکان", who = doc ? "مریض" : "گاہک";
+  var praise = praiseOf(L, "ur");
   var seen = pts.length
-    ? "گوگل میپس پر آپ کی دکان " + L.name + " دیکھی، اس میں " + (pts.length === 1 ? "ایک چیز نظر آئی جس سے" : (pts.length === 2 ? "دو چیزیں نظر آئیں جن سے" : "تین چیزیں نظر آئیں جن سے")) + " گاہک ضائع ہو سکتے ہیں:\n" + pts.map(function(t){ return "• " + t; }).join("\n")
-    : "گوگل میپس پر آپ کی دکان " + L.name + " دیکھی۔";
+    ? "گوگل میپس پر آپ کی " + place + " " + L.name + " دیکھی، اس میں " + (pts.length === 1 ? "ایک چیز نظر آئی جس سے" : (pts.length === 2 ? "دو چیزیں نظر آئیں جن سے" : "تین چیزیں نظر آئیں جن سے")) + " " + who + " ضائع ہو سکتے ہیں:\n" + pts.map(function(t){ return "• " + t; }).join("\n")
+    : "گوگل میپس پر آپ کی " + place + " " + L.name + " دیکھی۔";
   var bad = f.bad ? "\n\nآپ کی لسٹنگ پر حال ہی میں ایک برا ریویو بھی آیا ہے۔ اگر وہ جھوٹا ہے یا گوگل کے اصول کے خلاف ہے، تو میں اس کی صحیح شکایت اور اپیل کر دیتا ہوں: فیس صرف تب، جب گوگل اسے ہٹا دے۔" : "";
-  var check = "آپ چاہیں تو میں پورا پروفائل باریکی سے مفت جانچ کر بتا دیتا ہوں کہ کیا کیا ٹھیک کرنا ہے، کیونکہ میرا کام یہی ہے۔";
+  var check = "آپ چاہیں تو میں پورا پروفائل باریکی سے مفت جانچ کر بتا دیتا ہوں کہ کیا کیا ٹھیک کرنا ہے۔";
   var gift = f.claim
-    ? "اور تحفے کے طور پر میں آپ کو مفت بتا دیتا ہوں کہ اسے اپنے نام کیسے کریں، ساتھ آپ کی دکان کا ریویو والا کیو آر کارڈ بھی بنا دیتا ہوں۔ نہ کوئی پیسے، نہ کوئی پاس ورڈ۔"
-    : "اور تحفے کے طور پر آپ کی دکان کے نام کا ریویو والا کیو آر کارڈ مفت بنا کر بھیج دیتا ہوں۔ گاہک فون سے اسکین کر کے گوگل پر اپنی رائے لکھ دیتا ہے۔ نہ کوئی پیسے، نہ کوئی پاس ورڈ۔";
-  return "السلام علیکم۔ میں " + me + (L.country === "PK" || /پاکستان/.test(me) ? "" : "، پاکستان") + " سے بات کر رہا ہوں۔\n" +
-    "میں کاروباروں کے گوگل بزنس پروفائل (گوگل میپس لسٹنگ) کا کام کرتا ہوں۔\n\n" +
-    seen + bad + "\n\n" + check + " " + gift + "\n\n" +
-    "پروفائل کا باقی کام بھی کر سکتا ہوں، وہ صرف آپ کی مرضی۔ " + (f.claim ? "بھیج دوں؟" : "کارڈ بھیج دوں؟") + "\n\n" +
+    ? "اور تحفے کے طور پر میں آپ کو مفت بتا دیتا ہوں کہ اسے اپنے نام کیسے کریں، ساتھ آپ کی " + place + " کا ریویو والا کیو آر کارڈ بھی بنا دیتا ہوں۔ نہ کوئی پیسے، نہ کوئی پاس ورڈ۔"
+    : "اور تحفے کے طور پر آپ کی " + place + " کے نام کا ریویو والا کیو آر کارڈ مفت بنا کر بھیج دیتا ہوں۔ " + who + " فون سے اسکین کر کے گوگل پر اپنی رائے لکھ دیتا ہے۔ نہ کوئی پیسے، نہ کوئی پاس ورڈ۔";
+  return "السلام علیکم" + (doc ? " ڈاکٹر صاحب" : "") + "،\n" + fwdLine(L, "ur") +
+    "میں " + me + (L.country === "PK" || /پاکستان/.test(me) ? "" : "، پاکستان") + " سے ہوں۔ میں گوگل بزنس پروفائل کا کام کرتا ہوں۔\n\n" +
+    (praise ? praise + "\n\n" : "") +
+    seen + bad + "\n\n" + check + " " + gift + " " + RANK_UR + "\n\n" +
+    "میرا یہی کام ہے، گوگل بزنس پروفائل کو پورا سیٹ کرنا۔ باقی کام صرف اگر آپ چاہیں۔ " + (f.claim ? "بھیج دوں؟" : "کارڈ بھیج دوں؟") + "\n\n" +
     "اگر دلچسپی نہیں تو بتا دیں، دوبارہ پیغام نہیں کروں گا۔";
 }
 var PAKRE = /pakistan|lahor|karach|punjab|peshawar|multan|quetta|islamabad|rawalpindi|faisalabad|sialkot|gujranwala|sindh|desi|karahi|nihari|haleem|sajji|pathan|kashmir/i;
@@ -1609,25 +1701,35 @@ var EN_ISSUE = {
   notInAI:"when I asked Google's AI for the best places, it named others but not you"
 };
 function aeMsg(L){
-  if(L.urd) return urduMsg(L);
+  if(L.urd && L.country !== "PK") return urduMsg(L);
   var f = msgFacts(L), pts = msgPoints(L, false);
   var nm = ($("myName").value||"").trim() || "Asif";
   var seen = pts.length
     ? "I looked at " + L.name + " on Google Maps and noticed " + (pts.length === 1 ? "one thing" : pts.length + " things") + " that can cost you customers:\n" + pts.map(function(t){ return "• " + t; }).join("\n")
     : "I saw " + L.name + " on Google Maps.";
   var bad = f.bad ? "\n\nThere is also a recent bad review on your listing. If it is fake or breaks Google's rules, I can file a proper report and appeal for you, and you pay only if Google removes it." : "";
-  var check = "If you want, I can check your whole profile in detail for free and tell you exactly what to fix.";
+  var check = "If you want, I can check your whole profile in detail for free and tell you exactly what to fix.", praise = praiseOf(L, "en"), pk = L.country === "PK";
   var gift = f.claim
     ? "And as a gift, I can show you for free how to claim it in your name, and make you a review QR card for your shop. No cost, no password."
     : "And as a small gift, a free review QR card with your shop's name: customers scan it with their phone and leave a Google review. No cost, no password.";
-  return "Assalamu Alaikum. My name is " + nm + ", I work on Google Business Profiles (Google Maps listings) for businesses.\n\n" +
-    seen + bad + "\n\n" + check + " " + gift + "\n\n" +
-    "I can help with the rest of your profile too, only if you want. " + (f.claim ? "Shall I send it?" : "Shall I send the card?") + "\n\n" +
-    "اگر آپ اردو میں بات کرنا چاہیں تو بتائیں، میں پاکستان سے ہوں۔\n\n" +
+  return "Assalamu Alaikum" + (isDoc(L) ? " Doctor Sahib" : "") + ",\n" + fwdLine(L, "en") + "My name is " + nm + (pk ? "" : ", from Pakistan") + ". I work on Google Business Profiles (Google Maps listings) for businesses.\n\n" +
+    (praise ? praise + "\n\n" : "") +
+    seen + bad + "\n\n" + check + " " + gift + " " + RANK_EN + "\n\n" +
+    "This is my work: setting up Google Business Profiles properly. The rest only if you want. " + (f.claim ? "Shall I send it?" : "Shall I send the card?") + "\n\n" +
+    (pk ? "" : "اگر آپ اردو میں بات کرنا چاہیں تو بتائیں، میں پاکستان سے ہوں۔\n\n") +
     "If you're not interested, just tell me and I won't message again.\n" + nm + ", MapPeak Local";
 }
 function waText(L){ return isGulf(L.country) ? gulfMsg(L) : urduMsg(L); }   // same text as the card's main copy button (Urdu / English by the business)
-function waUrl(L){ return "https://wa.me/" + waNum(L.phone, L.country, L.intl) + "?text=" + encodeURIComponent(waText(L)); }   // opens the chat with this business's message already typed (9 Nov, owner asked)
+function waUrl(L){ return waHref(waNum(L.phone, L.country, L.intl), waText(L)); }   // opens the chat with this business's message already typed (9 Nov, owner asked)
+/* 26 Dec (owner asked): on Android open WhatsApp Business itself (wa.me opened Chrome first, then "Open app", then often only the chat list); elsewhere wa.me */
+function isAndroid(){ return /Android/i.test(navigator.userAgent || ""); }
+function waHref(num, text){
+  num = String(num || "").replace(/[^0-9]/g, "");
+  var web = "https://wa.me/" + num + (text ? "?text=" + encodeURIComponent(text) : "");
+  if(!isAndroid()) return web;
+  return "intent://send/?phone=" + num + (text ? "&text=" + encodeURIComponent(text) : "") + "#Intent;scheme=whatsapp;package=com.whatsapp.w4b;S.browser_fallback_url=" + encodeURIComponent(web) + ";end";
+}
+function waTarget(){ return isAndroid() ? "" : ' target="_blank" rel="noopener"'; }   // opens the chat with this business's message already typed (9 Nov, owner asked)
 function passes(p, f){
   if(p.businessStatus && p.businessStatus !== "OPERATIONAL") return false;
   var nm = normName(p.displayName && p.displayName.text);
@@ -1697,7 +1799,7 @@ function gulfMsg(L){ return L.urd ? urduMsg(L) : (arabicName(L) ? arMsg(L) : aeM
 function arPoint(k, L){
   var wc = wrongCatOf(L), cn = compLabel(L);
   switch(k){
-    case "unclaimed": return "الصفحة غير موثّقة باسمكم حتى الآن، فما تقدرون تردّون على التقييمات أو تغيّرون الرقم والأوقات، وممكن أحد ثاني يحاول يطالب بها";
+    case "unclaimed": return "الصفحة غير موثّقة باسمكم حتى الآن، فما تقدرون تردّون على التقييمات أو تغيّرون الرقم والأوقات، وممكن منافس يطالب بها باسمه ويغيّر رقمكم أو يسيء لسمعتكم";
     case "noCat": var sa = searchTradeOf(L); return "الصفحة ما فيها تصنيف أساسي أبداً، فقوقل ما يعرف يظهركم لما أحد يدوّر " + (sa.t ? sa.t.ar : "على محل مثل محلكم");
     case "wrongCat": return wc ? "التصنيف الأساسي مكتوب \"" + L.cat + "\" وليس \"" + wc.cat + "\"، فقوقل يظهركم أقل لما أحد يدوّر " + wc.ar : "";
     case "siteParked": return "رابط الموقع في صفحتكم يفتح صفحة \"الدومين للبيع\"، فالزبون ما يوصل لكم";
@@ -1710,8 +1812,13 @@ function arPoint(k, L){
     case "noReplies": return "التقييمات بدون ردود منكم، والزبائن يلاحظون هذا";
     case "fewPhotos": return "الصور أقل من 5، والصور الحقيقية للمحل والشغل تعطي الزبون ثقة قبل ما يتصل";
     case "stale": return "ما فيه تقييمات جديدة من 3 شهور، فالصفحة تبان أقل نشاط";
-    case "reviews10": return "عندكم " + (L.reviews||0) + " تقييمات فقط، والزبون الجديد يحتاج يشوف أكثر";
+    case "reviews10": if(!L.reviews) return "ما عندكم ولا تقييم، و" + whoWord(L, "ar") + " الجديد غالباً يتجاوز المكان اللي ما عليه تقييمات";
+      return "عندكم " + (L.reviews||0) + " تقييمات فقط، والزبون الجديد يحتاج يشوف أكثر";
     case "notInAI": return AR.notInAI ? AR.notInAI[0] : "";
+    case "dupProfile": return "فيه صفحة ثانية على نفس رقمكم (\"" + L.dupNames[0] + "\")، فالتقييمات تتوزع و" + whoWord(L, "ar") + " يحتار";
+    case "h24": return "قوقل يقول إنكم \"مفتوحين ٢٤ ساعة\"، وإذا هذا غلط " + whoWord(L, "ar") + " اللي يجي بالليل يلقى المكان مسكّر وممكن يكتب تقييم سيء";
+    case "plusCode": return "العنوان فيه كود بس، بدون اسم الشارع، ف" + whoWord(L, "ar") + " الجديد ما يلقاكم بسهولة";
+    case "noServices": return "خدماتكم" + svcEx(L, "ar") + " مو مكتوبة في الصفحة";
   }
   return "";
 }
@@ -1726,8 +1833,10 @@ function arMsg(L){
   var gift = f.claim
     ? "وهدية مني: أشرح لكم مجاناً كيف توثّقون الصفحة باسمكم، مع بطاقة QR للتقييمات باسم محلكم. بدون أي تكلفة وبدون كلمة سر."
     : "وهدية مني: بطاقة QR باسم محلكم، الزبون يمسحها بجواله ويكتب تقييمه في قوقل مباشرة. بدون أي تكلفة وبدون كلمة سر.";
+  var praise = praiseOf(L, "ar");
   return "السلام عليكم، أهلاً أخي.\nأنا " + nmAr + "، أشتغل على صفحات المحلات في خرائط قوقل.\n\n" +
-    seen + bad + "\n\nأقدر أراجع صفحتكم كاملة مجاناً وأقول لكم وش تحتاج بالضبط. " + gift + "\n\n" +
+    (praise ? praise + "\n\n" : "") +
+    seen + bad + "\n\nأقدر أراجع صفحتكم كاملة مجاناً وأقول لكم وش تحتاج بالضبط. " + gift + " " + RANK_AR + "\n\n" +
     (f.claim ? "تبغى أرسل لك الطريقة؟" : "تبغى أرسلها لك؟") + "\n\n" +
     "اگر آپ اردو میں بات کرنا چاہیں تو بتائیں، میں پاکستان سے ہوں۔\n\n" +
     "إذا ما تبغى، قل لي وما راح أراسلك مرة ثانية.\n" + nmAr + "، MapPeak Local";
@@ -1968,6 +2077,115 @@ $("goName").onclick = async function(){
   running = false; $("goName").textContent = "نام سے تلاش کریں"; render(true);
 };
 
+
+/* ---------- 26 Dec (owner asked): leads from pasted text, no Google search used ----------
+   First box: the text of Google Maps results (one business per line, parts joined by " | ", copied in the PC browser console).
+   Second box: GMB Everywhere "Local Scan" chart data (JSON), for claim status, services, attributes and today's hours.
+   Everything pasted is data: it only fills text fields, never runs, links stay off. */
+var IMP_LINE1 = "copy([...document.querySelectorAll('[role=article]')].map(a=>a.innerText.replace(/\\n+/g,' | ')).join('\\n'))";
+var IMP_LINE2 = "copy(JSON.stringify(Object.values((window.Chart&&Chart.instances)||{}).map(c=>({labels:c.data.labels,sets:c.data.datasets.map(d=>({label:d.label,data:d.data}))}))))";
+function impKey(s){ return String(s||"").toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/g, ""); }
+function impHash(s){ var h = 5381; s = String(s||""); for(var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0; return h.toString(36); }
+function parseMapsList(text){
+  var out = [], seen = {};
+  String(text||"").split(/\r?\n/).forEach(function(line){
+    var parts = line.split(" | ").map(function(x){ return x.trim(); });
+    if(parts.length < 3) return;
+    var name = (parts[1] || parts[0].replace(/\s*·\s*Visited link\s*$/i, "")).slice(0, 150);
+    if(!name || /^GMB Cat/i.test(name)) return;
+    var e = { name: name, rating: null, reviews: 0, cat: "", address: "", phone: "", hours: "", h24: false, quote: "", site: false };
+    var ri = -1;
+    parts.forEach(function(x, i){
+      var m = x.match(/^(\d(?:\.\d)?)\((\d[\d,]*)\)$/);
+      if(m && ri < 0){ e.rating = parseFloat(m[1]); e.reviews = parseInt(m[2].replace(/,/g, ""), 10) || 0; ri = i; }
+      else if(/^No reviews$/i.test(x) && ri < 0){ ri = i; }
+    });
+    if(ri < 0) return;   // not a business line
+    var ca = parts[ri + 1] || "", bits = ca.split(" · ").map(function(x){ return x.trim(); }).filter(Boolean);
+    e.cat = (bits.shift() || "").slice(0, 80); e.address = bits.join(", ").slice(0, 200);
+    var ph = line.match(/\+\d[\d ]{7,}\d/); if(ph) e.phone = ph[0].replace(/\s+/g, " ");
+    parts.forEach(function(x){
+      if(/Open 24 hours|Opens |Closes |^Closed|^Open\b/.test(x) && !e.hours) e.hours = x.replace(/\s*·?\s*\+\d[\d ]{7,}\d\s*$/, "").slice(0, 80);
+      if(/^".+"$/.test(x) && !e.quote) e.quote = x.slice(1, -1).slice(0, 200);
+      if(x === "Website") e.site = true;
+    });
+    e.h24 = /Open 24 hours/.test(e.hours);
+    var k = impKey(e.name) + "|" + e.phone.replace(/\D/g, "");
+    if(seen[k]) return; seen[k] = 1;
+    out.push(e);
+  });
+  return out;
+}
+function parseLocalScan(text){
+  var map = Object.create(null), rank = {}, hours = null, got = { claim: false };
+  var arr; try{ arr = JSON.parse(String(text||"").trim()); }catch(e){ return null; }
+  if(!Array.isArray(arr)) return null;
+  arr.forEach(function(ch){
+    (ch && ch.sets || []).forEach(function(set){
+      if(set && set.label === "Hours on Today" && Array.isArray(set.data)) hours = { labels: ch.labels || [], data: set.data };
+      (set && Array.isArray(set.data) ? set.data : []).forEach(function(d){
+        if(!d || typeof d !== "object" || !d.businessName) return;
+        var k = impKey(d.businessName); if(!k) return;
+        var e = map[k] || (map[k] = { name: String(d.businessName).slice(0, 150) });
+        if(typeof d.x === "number") rank[d.x] = k;
+        if(Array.isArray(d.categories)) e.cats = d.categories.map(String).slice(0, 12);
+        if(Array.isArray(d.features)){ got.claim = true; e.claim = d.features.indexOf("Allowed to Claim") >= 0; e.hasPhone = d.features.indexOf("Has Phone Number") >= 0; }
+        if(Array.isArray(d.services)) e.svc = d.services.length;
+        if(Array.isArray(d.attributes)) e.attrs = d.attributes.length;
+      });
+    });
+  });
+  if(hours) hours.data.forEach(function(v, i){ var x = +hours.labels[i]; if(rank[x] && map[rank[x]]) map[rank[x]].hToday = +v || 0; });
+  return { map: map, claimKnown: got.claim };
+}
+function importLeads(mapsText, scanText, town, ctry){
+  var list = parseMapsList(mapsText), scan = scanText && scanText.trim() ? parseLocalScan(scanText) : null;
+  var res = { added: 0, updated: 0, total: list.length, scanBad: !!(scanText && scanText.trim() && !scan), noClaim: !!(scan && !scan.claimKnown), ids: [] };
+  if(!list.length) return res;
+  var byPhone = {};
+  list.forEach(function(e){ var d = e.phone.replace(/\D/g, ""); if(d) (byPhone[d] = byPhone[d] || []).push(e.name); });
+  list.forEach(function(e){
+    var digits = e.phone.replace(/\D/g, "");
+    var id = "imp_" + impHash(impKey(e.name) + "|" + digits);
+    var sc = scan ? scan.map[impKey(e.name)] : null;
+    var p = { id: id, displayName: { text: e.name }, formattedAddress: [e.address, town].filter(Boolean).join(", "),
+      rating: e.rating, userRatingCount: e.reviews, nationalPhoneNumber: e.phone, internationalPhoneNumber: e.phone,
+      websiteUri: "", primaryTypeDisplayName: { text: e.cat }, primaryType: "", businessStatus: "OPERATIONAL" };
+    if(e.hours && !(sc && sc.hToday === 0)) p.regularOpeningHours = {};
+    if(sc && sc.attrs) p.accessibilityOptions = {};
+    var L = toLead(p, town, ctry);
+    L.country = ctry; if(isWA(ctry)) L.mail = "na"; if(isGulf(ctry)) L.urd = PAKRE.test(L.name + " " + L.cat);
+    if(e.site) L.issues = L.issues.filter(function(x){ return x !== "noWebsite"; });
+    L.issues = L.issues.filter(function(x){ return x !== "fewPhotos" && x !== "noAttributes"; });   // not in pasted text: no guess
+    L.oph = null; L.lr = undefined;   // no photo or review-date data: no claim hint, no alive/abandoned guess
+    L.imp = 1; L.quote = e.quote; L.h24 = e.h24; L.cats = sc && sc.cats ? sc.cats : null;
+    if(sc && sc.svc != null) L.svc = sc.svc;
+    if(sc && sc.claim != null) L.manual.unclaimed = sc.claim ? "yes" : "no";
+    var twins = (byPhone[digits] || []).filter(function(n){ return n !== e.name; });
+    if(twins.length) L.dupNames = twins.slice(0, 3);
+    var old = curLead(L);
+    if(old){
+      ["quote","h24","cats","svc","dupNames"].forEach(function(k){ if(L[k] != null) old[k] = L[k]; });
+      if(L.manual.unclaimed && !(old.manual && old.manual.unclaimed)){ old.manual = old.manual || {}; old.manual.unclaimed = L.manual.unclaimed; }
+      old.ut = Date.now(); res.updated++; res.ids.push(old.id);
+    } else { L.ut = Date.now(); leads.unshift(L); res.added++; res.ids.push(L.id); }
+  });
+  return res;
+}
+$("impCopy1").onclick = function(){ copy(IMP_LINE1); };
+$("impCopy2").onclick = function(){ copy(IMP_LINE2); };
+$("impGo").onclick = function(){
+  var ctry = selC(), town = ($("impTown").value || "").trim();
+  if(!($("impMaps").value || "").trim()){ $("impLog").textContent = "پہلے گوگل میپس کی لسٹ پیسٹ کریں۔"; return; }
+  var r = importLeads($("impMaps").value, $("impScan").value, town, ctry);
+  if(!r.total){ $("impLog").textContent = "اس متن میں کوئی کاروبار نہیں ملا۔ پہلی لائن کا نتیجہ پورا پیسٹ کریں۔"; return; }
+  showAllLeads = false; startRun(ctry); r.ids.forEach(addRun);
+  render(true);
+  $("impLog").textContent = "کل " + r.total + " کاروبار: " + r.added + " نئے، " + r.updated + " پہلے سے تھے۔" +
+    (r.scanBad ? " Local Scan والا متن پڑھا نہیں جا سکا، دوبارہ پوری لائن کا نتیجہ پیسٹ کریں۔" : "") +
+    (r.noClaim ? " کلیم کا پتہ نہیں چلا: Local Scan میں Misc والا ٹیب کھول کر دوسری لائن دوبارہ چلائیں۔" : "");
+  $("impMaps").value = ""; $("impScan").value = "";
+};
 
 /* ---------- AI check: ask Gemini (with Google Search) which businesses it recommends, mark leads it leaves out ---------- */
 var GENERIC = /^(the|and|of|inc|llc|ltd|limited|co|company|corp|services?|plumbing|plumbers?|heating|cooling|air|hvac|ac|repair|solutions|group|pty|llp|plc|contractors?|electric(al)?|roofing|solar|energy|systems?)$/;
@@ -2327,6 +2545,7 @@ function dedupeFollows(arr){
   return keep;
 }
 follows = dedupeFollows(follows);
+function setFollowExp(L, x){ follows.forEach(function(f){ if(f.id === L.id && !f.exp){ f.exp = x; saveFollow(); renderFollow(); } }); }
 function addFollow(L){
   if(follows.some(function(f){ return f.id === L.id; })) return;
   var dup = findDup(L.name, L.phone); if(dup) toast("خبردار: " + dup.n + " پہلے سے کلائنٹ لسٹ میں ہے");
@@ -2334,7 +2553,7 @@ function addFollow(L){
   follows.push({ id:L.id, n:L.name, c:L.country, phone:L.phone, w:L.website, maps:L.maps, town:cityOf(L),
     first: top ? lineFor(top, L, {}) : "", ur: top && UR_ISSUE[top] ? UR_ISSUE[top] : "",
     urd: !!L.urd, subj: isWA(L.country) ? "" : "Quick question about " + L.name + " on Google Maps",
-    at: Date.now(), state: "waiting" });
+    at: Date.now(), state: "waiting", exp: L.exp || (L.imp && L.country === "PK" ? "ur" : undefined) });
   saveFollow(); renderFollow();
 }
 /* 26 Nov (owner asked): WhatsApp reminders follow the first message's offer (free check + review QR card) and its language:
@@ -2443,12 +2662,112 @@ function fuMapsUrl(f){
   var id = fuPlaceId(f); if(id) return "https://www.google.com/maps/place/?q=place_id:" + id;
   var l = safeUrl(f.link); return l && /^https:\/\/(www\.)?(google\.[a-z.]+\/maps|maps\.google\.[a-z.]+|maps\.app\.goo\.gl)\//i.test(l) ? l : "";
 }
+/* 26 Dec (owner asked): the job checklist inside a client's card (same steps as the "کلائنٹ کے کام کی فہرست" doc),
+   and a before/after picture for proof. Ticks are saved per card (f.chk: step -> time). */
+var JOB = [["before","\"پہلے\" کی تصویریں لے لیں (نام، ریٹنگ، کیٹیگری، سرچ میں جگہ)"],["mgr","Manager والی رسائی مل گئی (پاس ورڈ کبھی نہیں)"],["verify","تصدیق مکمل (اس دوران کچھ نہ بدلیں)"],
+  ["approve","سارا مواد کلائنٹ سے منظور کروا لیا"],["cat","کیٹیگریز ٹھیک کیں"],["desc","تفصیل (Description) لکھی"],["svc","سروسز اور اوقات پورے کیے"],["photos","دکان کی اصل تصویریں لگائیں"],
+  ["replies","ریویو کے جواب دیے"],["posts","پوسٹیں ڈالیں (دو تین دن کے وقفے سے)"],["qr","ریویو کیو آر کارڈ بھیجا"],["after","\"بعد\" کی تصویریں اور رپورٹ بھیجی"],["paid","پیسے مل گئے"],["ref","ایک جملے کی رائے اور سفارش مانگی"]];
+function jobBox(f){
+  var c = f.chk || {}, done = JOB.filter(function(j){ return c[j[0]]; }).length;
+  return '<details data-a="job" style="margin-top:8px"' + (f.jobOpen ? " open" : "") + '><summary style="font-size:15px">کام کی فہرست (<span class="en">' + done + '/' + JOB.length + '</span>)</summary>' +
+    JOB.map(function(j){ return '<label style="display:flex;gap:8px;align-items:center;font-size:15px;margin:4px 0"><input type="checkbox" data-j="' + j[0] + '"' + (c[j[0]] ? " checked" : "") + ' style="width:20px;height:20px"> ' + j[1] + '</label>'; }).join("") +
+    '<label style="margin-top:8px">پہلے (ہر لائن میں ایک بات)</label><textarea data-a="bef" rows="3" placeholder="Category: only Auto repair shop">' + esc(f.bef || "") + '</textarea>' +
+    '<label>بعد (ہر لائن میں ایک بات)</label><textarea data-a="aft" rows="3" placeholder="Category: Auto electrical + AC repair">' + esc(f.aft || "") + '</textarea>' +
+    '<div class="btns"><button class="btn2 btn-sm" data-a="ba">پہلے اور بعد کی تصویر بنائیں</button></div></details>';
+}
+function jobWire(d, f){
+  var box = d.querySelector('[data-a="job"]'); if(!box) return;
+  box.addEventListener("toggle", function(){ f.jobOpen = box.open; });
+  box.querySelectorAll("input[data-j]").forEach(function(x){ x.onchange = function(){ var c = curFollow(f) || f; c.chk = c.chk || {}; if(x.checked) c.chk[x.getAttribute("data-j")] = Date.now(); else delete c.chk[x.getAttribute("data-j")]; c.jobOpen = true; c.la = Date.now(); saveFollow(); renderFollow(); }; });
+  ["bef","aft"].forEach(function(k){ var t = box.querySelector('[data-a="' + k + '"]'); t.onchange = function(){ var c = curFollow(f) || f; c[k] = t.value.slice(0, 600); c.jobOpen = true; c.la = Date.now(); saveFollow(); }; });
+  box.querySelector('[data-a="ba"]').onclick = function(){ var c = curFollow(f) || f; c.bef = box.querySelector('[data-a="bef"]').value.slice(0, 600); c.aft = box.querySelector('[data-a="aft"]').value.slice(0, 600); saveFollow(); showBeforeAfter(c); };
+}
+function baCanvas(f){
+  var bl = String(f.bef||"").split(/\n/).map(function(x){ return x.trim(); }).filter(Boolean).slice(0, 8), al = String(f.aft||"").split(/\n/).map(function(x){ return x.trim(); }).filter(Boolean).slice(0, 8);
+  if(!bl.length && !al.length) return null;
+  var W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H; var x = c.getContext("2d");
+  x.fillStyle = "#ffffff"; x.fillRect(0, 0, W, H);
+  x.fillStyle = "#0f3d2e"; x.fillRect(0, 0, W, 170);
+  x.fillStyle = "#ffffff"; x.textAlign = "center"; x.font = "bold 54px sans-serif"; x.fillText("Before  →  After", W/2, 80);
+  x.font = "36px sans-serif"; x.fillText(String(f.n||"").slice(0, 40), W/2, 140);
+  var wrap = function(t, maxW){ var words = String(t).split(/\s+/), lines = [], cur = ""; words.forEach(function(w){ var tt = cur ? cur + " " + w : w; if(x.measureText(tt).width > maxW && cur){ lines.push(cur); cur = w; } else cur = tt; }); if(cur) lines.push(cur); return lines; };
+  var col = function(title, list, top, bg, fg){
+    x.fillStyle = bg; x.fillRect(60, top, W - 120, 500);
+    x.fillStyle = fg; x.textAlign = "left"; x.font = "bold 44px sans-serif"; x.fillText(title, 90, top + 64);
+    x.font = "34px sans-serif"; var y = top + 120;
+    list.forEach(function(t){ var rtl = /^[^A-Za-z\u0600-\u06FF]*[\u0600-\u06FF]/.test(t);   // the first letter decides the direction x.direction = rtl ? "rtl" : "ltr"; x.textAlign = "left";
+      wrap(t, W - 220).forEach(function(l, i){ if(y > top + 480) return; var tx = rtl ? (i ? l + "   " : l + "  •") : (i ? "   " : "•  ") + l;
+        x.fillText(tx, rtl ? W - 90 - x.measureText(tx).width : 90, y); y += 46; }); });
+    x.direction = "ltr";
+  };
+  col("Before", bl, 210, "#fdecea", "#7f1d1d");
+  col("After", al, 740, "#e7f6ec", "#14532d");
+  x.fillStyle = "#6b7280"; x.textAlign = "center"; x.font = "30px sans-serif"; x.fillText("MapPeak Local · Google Business Profile", W/2, H - 40);
+  return c;
+}
+async function showBeforeAfter(f){
+  var c = baCanvas(f); if(!c){ toast("پہلے اور بعد کی کم از کم ایک بات لکھیں"); return; }
+  var blob = await new Promise(function(r){ c.toBlob(r, "image/png"); });
+  var fname = "Before_After_" + (String(f.n||"").replace(/[^A-Za-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 40) || "client") + ".png", url = URL.createObjectURL(blob);
+  var old = document.querySelector(".ov"); if(old) old.remove();
+  var ov = document.createElement("div"); ov.className = "ov";
+  ov.innerHTML = '<img alt="" src="' + url + '"><div class="btns"><button class="btn btn-sm" style="width:auto" data-a="share">شیئر کریں</button>' +
+    '<a class="btn2 btn-sm" style="text-decoration:none;border-radius:10px" download="' + fname + '" href="' + url + '">ڈاؤن لوڈ کریں</a><button class="btn2 btn-sm" data-a="close">بند کریں</button></div>' +
+    '<p class="hint" style="color:#dde;text-align:center;max-width:520px">یہ تصویر کلائنٹ کو رپورٹ کے ساتھ بھیجیں۔ کسی اور کو دکھانی ہو تو پہلے کلائنٹ سے اجازت لیں۔</p>';
+  document.body.appendChild(ov);
+  ov.querySelector('[data-a="close"]').onclick = function(){ ov.remove(); URL.revokeObjectURL(url); };
+  var sb = ov.querySelector('[data-a="share"]'), file = null; try{ file = new File([blob], fname, { type: "image/png" }); }catch(e){}
+  if(!(file && navigator.canShare && navigator.canShare({ files: [file] }))) sb.style.display = "none";
+  sb.onclick = function(){ navigator.share({ files: [file], title: f.n }).catch(function(){}); };
+}
+/* 26 Dec (owner asked): which way the first message went (experiment), counted in Client Follow-up */
+var EXPS = [["en","انگلش"],["ur","اردو"],["voice","ٹیکسٹ اور آواز"],["card","کارڈ پہلے"]];
+function expOf(f){
+  if(f.exp && EXPS.some(function(e){ return e[0] === f.exp; })) return f.exp;
+  var m = String(f.note||"").match(/تجربہ\s*:\s*([^\n،,]+)/); if(!m) return "";
+  var t = m[1].trim();
+  if(/آواز/.test(t)) return "voice";
+  if(/کارڈ/.test(t)) return "card";
+  if(/انگ|English/i.test(t)) return "en";
+  if(/اردو|Urdu/i.test(t)) return "ur";
+  return "";
+}
+function expSelect(f){
+  var cur = expOf(f);
+  return '<select data-a="exp" class="en" style="width:auto;display:inline-block;padding:6px 8px;margin:4px 0;font-size:14px"><option value="">تجربہ؟</option>' +
+    EXPS.map(function(e){ return '<option value="' + e[0] + '"' + (cur === e[0] ? " selected" : "") + '>' + e[1] + '</option>'; }).join("") + '</select>';
+}
+var REPLIED = { replied:1, quoted:1, won:1 };
+function expStats(){
+  var out = {}; EXPS.forEach(function(e){ out[e[0]] = { sent: 0, rep: 0, won: 0 }; });
+  follows.forEach(function(f){ var x = expOf(f); if(!x || !out[x]) return; out[x].sent++; if(REPLIED[f.state] || f.rpt) out[x].rep++; if(f.state === "won") out[x].won++; });
+  return out;
+}
+function expTable(){
+  var st = expStats(), rows = EXPS.filter(function(e){ return st[e[0]].sent; });
+  if(!rows.length) return '<p class="hint">ابھی کسی کارڈ پر تجربہ نہیں لکھا۔ کارڈ پر "تجربہ؟" والے خانے سے چنیں، یا نوٹ میں "تجربہ: اردو" لکھیں۔</p>';
+  return '<table style="width:100%;border-collapse:collapse;font-size:15px"><tr><th style="text-align:right">طریقہ</th><th>بھیجے</th><th>جواب</th><th>دس میں سے</th><th>Payment</th></tr>' +
+    rows.map(function(e){ var r = st[e[0]], ten = r.sent ? Math.round(r.rep * 10 / r.sent) : 0;
+      return '<tr><td>' + e[1] + '</td><td class="en" style="text-align:center">' + r.sent + '</td><td class="en" style="text-align:center">' + r.rep + '</td><td class="en" style="text-align:center">' + ten + '</td><td class="en" style="text-align:center">' + r.won + '</td></tr>'; }).join("") +
+    '</table><p class="hint">بیس سے کم پیغام ہوں تو فرق پکا نہ سمجھیں۔</p>';
+}
+function weekNums(){
+  var since = Date.now() - 7 * 864e5, n = { sent: 0, rep: 0, price: 0, paid: 0 };
+  follows.forEach(function(f){
+    if((f.at||0) >= since && (f.at||0) <= Date.now()) n.sent++;
+    if((f.rpt||0) >= since) n.rep++;
+    if((f.qt||0) >= since) n.price++;
+    if(f.state === "won" && (f.wat||0) >= since) n.paid++;
+  });
+  return n;
+}
 function fuExtras(f){
   var mu = fuMapsUrl(f);
-  return (mu ? '<a class="btn2 btn-sm" data-a="fmaps" style="text-decoration:none;border-radius:10px" target="_blank" rel="noopener" href="' + esc(mu) + '">گوگل میپس پر کھولیں</a>' : '') +
+  return expSelect(f) + (mu ? '<a class="btn2 btn-sm" data-a="fmaps" style="text-decoration:none;border-radius:10px" target="_blank" rel="noopener" href="' + esc(mu) + '">گوگل میپس پر کھولیں</a>' : '') +
     (fuPlaceId(f) ? '<button class="btn2 btn-sm" data-a="fqr">ریویو کیو آر کارڈ</button>' : '');
 }
 function fuWireExtras(d, f){
+  var es = d.querySelector('[data-a="exp"]'); if(es) es.onchange = function(){ var c = curFollow ? (curFollow(f) || f) : f; c.exp = es.value || undefined; f.exp = c.exp; c.la = c.la || Date.now(); saveFollow(); renderFollow(); toast("تجربہ لکھ دیا"); };
   var b = d.querySelector('[data-a="fqr"]'); if(b) b.onclick = function(){ showQrCard({ id: fuPlaceId(f), name: f.n, country: f.c, urd: !!f.urd }); };
 }
 /* 15 Nov (owner asked): one search box for the Reminder list and Client Follow-up: name, phone in any format, email, note */
@@ -2510,7 +2829,7 @@ function renderFollow(){
                  : '<span class="pill">پہلا پیغام بھیجے ہوئے <b class="en">' + days + '</b> دن، Reminder <b class="en">' + left + '</b> دن بعد</span>')) +
       ((isDue || doneToday) && isEmailLead(f) ? '<p class="hint" style="margin-top:6px">جی میل میں اپنی پہلی ای میل کھولیں، Reply دبائیں، اور Reminder وہیں پیسٹ کریں۔ اس طرح گاہک کو پوری بات ایک جگہ نظر آتی ہے۔</p>' : '') +
       '<div class="btns">' +
-      (isWA(f.c) && waNum(f.phone, f.c) ? '<a class="btn2 btn-sm" style="text-decoration:none;border-radius:10px" target="_blank" rel="noopener" href="https://wa.me/' + waNum(f.phone, f.c) + '">واٹس ایپ کھولیں</a>' : '') +
+      (isWA(f.c) && waNum(f.phone, f.c) ? '<a class="btn2 btn-sm" style="text-decoration:none;border-radius:10px"' + waTarget() + ' href="' + esc(waHref(waNum(f.phone, f.c), "")) + '">واٹس ایپ کھولیں</a>' : '') +
       fuExtras(f) +
       (reminderMail(f) && !doneToday ? '<a class="btn btn-sm" data-a="mail" style="text-decoration:none;border-radius:10px;width:auto" href="' + esc(reminderMail(f)) + '">جی میل میں Reminder تیار کھولیں</a>' : '') +
       (isEmailLead(f) ? '<button class="btn2 btn-sm" data-a="gmail">جی میل میں پہلی ای میل</button>' : '') +
@@ -2579,6 +2898,8 @@ var STAGES = {
 var NEXT_DAYS = { replied: 2, quoted: 3 };
 function setStage(f, st, extra){
   f.state = st; f.la = Date.now();
+  if(st === "replied" && !f.rpt) f.rpt = f.la;   // 26 Dec: first reply / price / payment times, for the weekly numbers
+  if(st === "quoted" && !f.qt) f.qt = f.la;
   if(st === "replied") f.next = Date.now();   // they answered: reply today
   else if(NEXT_DAYS[st]) f.next = Date.now() + NEXT_DAYS[st]*864e5;
   else delete f.next;
@@ -2611,7 +2932,8 @@ var BOOK = [
   en:"{G}\n\nThat's a fair question. Here's how I work so you're never at risk:\n\n1. I never ask for your password. You add me as a Manager on your Business Profile, and you can remove me with one click at any time. You always stay the owner.\n2. You pay only after the work is done and you're happy with it.\n3. If you like, I can fix one small item first for free so you can see the result.\n\nYou can also see my site: https://asifali549.github.io/mappeak-local/"},
  {k:"start", t:"شروع کرو (مینیجر کا طریقہ)", how:"گاہک مان گیا۔ یہ بھیجیں، اور رسائی ملتے ہی Claude کو بتائیں۔",
   ur:"بہت شکریہ {N}، ان شاء اللہ آج سے کام شروع۔\nمجھے مینیجر بنانے کا طریقہ (دو منٹ کا کام):\n1۔ اپنے فون پر اسی جی میل سے لاگ اِن ہو کر گوگل میں اپنی دکان کا نام تلاش کریں\n2۔ آپ کا پروفائل کھلے تو تین نقطوں والا بٹن دبائیں، پھر Business Profile settings\n3۔ People and access دبائیں، پھر Add\n4۔ یہ ای میل لکھیں: mappeak.local@gmail.com\n5۔ Manager چنیں اور Invite دبا دیں\nبس۔ پاس ورڈ کی ضرورت نہیں۔",
-  en:"{G}\n\nThank you, I'll start today.\n\nTo give me access (about two minutes):\n1. While signed in to the Google account that manages your business, search your business name on Google.\n2. On your profile, tap the three-dot menu, then Business Profile settings.\n3. Tap People and access, then Add.\n4. Enter: mappeak.local@gmail.com\n5. Choose Manager and tap Invite.\n\nNo password needed. I'll confirm as soon as the invite arrives."},
+  en:"{G}\n\nThank you, I'll start today.\n\nTo give me access (about two minutes):\n1. While signed in to the Google account that manages your business, search your business name on Google.\n2. On your profile, tap the three-dot menu, then Business Profile settings.\n3. Tap People and access, then Add.\n4. Enter: mappeak.local@gmail.com\n5. Choose Manager and tap Invite.\n\nNo password needed. I'll confirm as soon as the invite arrives.",
+  ar:"الله يعطيك العافية {N}، إن شاء الله نبدأ اليوم.\nطريقة إضافتي كمدير للصفحة (دقيقتين):\n١. من جوالك وأنت داخل بنفس الجيميل، ابحث في قوقل عن اسم محلك\n٢. لما تطلع صفحتك اضغط الثلاث نقاط، ثم Business Profile settings\n٣. اضغط People and access ثم Add\n٤. اكتب هذا الإيميل: mappeak.local@gmail.com\n٥. اختر Manager واضغط Invite\nبس كذا، وما أحتاج أي كلمة سر."},
  {k:"fake", t:"ریویو ڈلوا دو گے؟", how:"جعلی ریویو سے صاف انکار، مگر بات ختم نہ کریں۔ یہ ہماری سب سے اہم حد ہے۔",
   ur:"{N}، جعلی ریویو میں نہیں ڈالتا۔ گوگل انہیں پکڑ لیتا ہے، اور پھر پورا پیج بند بھی ہو سکتا ہے۔\nاصلی طریقہ یہ ہے: میں آپ کو ایک کیو آر کارڈ بنا کر دیتا ہوں۔ ہر گاہک کو کہیں «اچھا لگا تو گوگل پر بتا دیں»۔ اصلی ریویو آہستہ آہستہ آتے ہیں، مگر کبھی نہیں ہٹتے۔",
   en:"{G}\n\nI don't post fake or paid reviews. Google detects them, removes them, and can suspend the whole profile.\n\nWhat works is a steady flow of genuine reviews: I'll set you up with a review QR card and a simple routine for asking every customer. Real reviews build up over time, and they never get removed."},
@@ -2624,6 +2946,14 @@ var BOOK = [
  {k:"no", t:"ہمارا بندہ پہلے سے ہے", how:"شکریہ کہہ کر دروازہ کھلا چھوڑیں۔ دوبارہ نہ لکھیں۔", act:"lost",
   ur:"کوئی بات نہیں {N}، جواب دینے کا شکریہ۔\nرپورٹ رکھ لیں، آپ کے بندے کے کام آئے گی۔ کبھی ضرورت ہو تو یہی نمبر ہے۔ اللہ آپ کے کاروبار میں برکت دے۔",
   en:"{G}\n\nThanks for letting me know. Feel free to keep the report and share it with whoever handles your profile. If you ever need a hand, you know where to find me."},
+ {k:"video", t:"تصدیق کی ویڈیو رد ہو گئی", how:"گوگل کی ای میل میں جو چیزیں مانگی گئی ہیں وہی بتائیں۔ کلائنٹ ویڈیو پہلے آپ کو بھیجے تو Claude کو دکھائیں۔ تصدیق مکمل ہونے تک پروفائل میں کچھ نہ بدلیں۔",
+  ur:"{N}، گوگل نے تصدیق والی ویڈیو قبول نہیں کی اور نئی مانگی ہے۔ پریشانی کی بات نہیں، ایسا بہت ہوتا ہے، اور حل آسان ہے ان شاء اللہ۔\nنئی ویڈیو میں تین چیزیں ضرور ہوں:\n1۔ دکان کے آس پاس کا علاقہ: گلی کا بورڈ یا ساتھ والی دکانیں، تاکہ پتہ چلے کہ جگہ وہی ہے جو پروفائل پر لکھی ہے\n2۔ دکان کا مستقل بورڈ جس پر نام صاف اور قریب سے نظر آئے\n3۔ آپ مالک ہیں: کیمرے کے سامنے دروازہ یا شٹر کھولیں، اندر جا کر کام کی جگہ اور مشینیں دکھائیں، ہو سکے تو کاروبار کا رجسٹریشن کاغذ بھی\nایک ہی ویڈیو ہو، بغیر کاٹے، ایک دو منٹ کی، دن کی روشنی میں، گوگل میپس ایپ کے اندر سے۔\nاگر بورڈ پر نام پروفائل والے نام سے مختلف ہے تو پہلے بتا دیں۔ چاہیں تو ویڈیو اپ لوڈ کرنے سے پہلے مجھے بھیج دیں، میں دیکھ لوں گا۔",
+  en:"{G}\n\nGoogle didn't accept the verification video and has asked for a new one. Don't worry, this happens a lot and it's easy to fix.\n\nThe new video must show three things:\n1. The area around the shop: a street sign or the neighbouring shops, so Google can see the location matches the address.\n2. Your permanent signboard with the business name clearly visible, close up.\n3. That you run the business: unlock the door or shutter on camera, walk inside and show your work area and equipment, and your trade licence if you have it.\n\nOne continuous video with no cuts, one to two minutes, in daylight, recorded inside the Google Maps app. If the name on your sign is different from the profile name, tell me before you record. You're welcome to send me the video first and I'll check it.",
+  ar:"{N}، وصلنا رد من قوقل: فيديو التحقق ما انقبل، وطلبوا فيديو جديد. لا تقلق، هذا يصير كثير، والحل سهل إن شاء الله.\nقوقل يبي في الفيديو الجديد ٣ أشياء:\n١. المنطقة حول المحل: ابدأ التصوير من الشارع، وصوّر لوحة الشارع أو المحلات اللي جنبك\n٢. اسم المحل: صوّر اللوحة الثابتة اللي فوق المحل وعليها الاسم بوضوح وقريب\n٣. إنك صاحب المحل: افتح الباب أو الشتر قدام الكاميرا، وادخل وصوّر المكان والمعدات، وإذا عندك السجل التجاري صوّره بعد\nفيديو واحد متصل بدون قص، من دقيقة إلى دقيقتين، في النهار، من تطبيق قوقل ماب نفسه.\nإذا اسم اللوحة مختلف عن اسم الصفحة في قوقل، علمني قبل التصوير. وإذا تبي، أرسل لي الفيديو قبل ما ترفعه وأشوفه لك."},
+ {k:"claimdiy", t:"خود کلیم کیسے کریں", how:"مفت قدم بتائیں۔ اگر پھنس جائیں تو کہیں کہ مجھے Manager بنا دیں، میں خود کر دوں گا۔",
+  ur:"{N}، یہ آسان طریقہ ہے، آپ خود کر سکتے ہیں:\n1۔ اپنے فون پر اپنی جی میل سے گوگل میپس کھولیں\n2۔ اپنی دکان کا نام تلاش کر کے پروفائل کھولیں\n3۔ نیچے \"Claim this business\" یا \"Own this business?\" دبائیں، پھر Manage now\n4۔ گوگل جو طریقہ دے (ویڈیو، فون کال یا میسج) اس سے تصدیق کر لیں\nاگر کہیں مشکل لگے تو بتائیں، آپ مجھے Manager بنا دیں تو میں خود کر دوں گا۔ پاس ورڈ کی کبھی ضرورت نہیں۔",
+  en:"{G}\n\nHere's how to claim it yourself, it only takes a few minutes:\n1. Open Google Maps on your phone, signed in with your own Gmail.\n2. Search your business name and open the profile.\n3. Tap \"Claim this business\" or \"Own this business?\", then Manage now.\n4. Verify with whatever method Google offers (video, phone call or text).\n\nIf you get stuck at any step, just tell me. You can add me as a Manager and I'll handle it, no password needed.",
+  ar:"{N}، هذي الطريقة وتقدر تسويها بنفسك:\n١. افتح قوقل ماب من جوالك وأنت داخل بجيميلك\n٢. ابحث عن اسم محلك وافتح الصفحة\n٣. اضغط \"Claim this business\" أو \"Own this business?\" ثم Manage now\n٤. وثّق بالطريقة اللي يعطيك قوقل (فيديو أو اتصال أو رسالة)\nإذا وقفت في أي خطوة قل لي، وتقدر تضيفني كمدير وأسويها لك، وبدون أي كلمة سر."},
  {k:"done", t:"کام مکمل، پیسے اور رائے", how:"پہلے سارا کام Claude کو دکھائیں۔ رائے مانگنا ٹھیک ہے، مگر اس کے بدلے کچھ نہ دیں۔", act:"won",
   ur:"{N}، الحمدللہ کام مکمل ہو گیا۔ ایک بار اپنا گوگل پیج کھول کر دیکھ لیں:\n- معلومات، سروسز اور تصویریں پوری ہیں\n- پرانے ریویو کے جواب دے دیے ہیں\n- نئی پوسٹیں لگ گئی ہیں\n- کیو آر کارڈ کی تصویر ساتھ بھیج رہا ہوں، اسے پرنٹ کر کے کاؤنٹر پر رکھیں\nپسند آئے تو طے شدہ {P} بھیج دیں، طریقہ میں بتا دیتا ہوں۔ اور اگر آپ دو لائن میں بتا دیں کہ کام کیسا لگا، تو میرے لیے بڑی بات ہو گی۔",
   en:"{G}\n\nAll done. Please take a look at your profile:\n- Complete details, services and photos\n- Replies to your existing reviews\n- Your first new posts\n- The review QR card is attached, ready to print for your counter\n\nIf you're happy with it, the agreed {P} can be paid now; I'll send the payment details. And if you have a moment, a line or two about how the work went would mean a lot to me."}
@@ -2638,6 +2968,7 @@ function bookUrdu(f){ return f.c === "PK" || (isGulf(f.c) && !!f.urd); }
 function bookPerson(f){ var m = String(f.n||"").match(/\(([^)]+)\)/g); return m ? m[m.length-1].slice(1,-1).trim().split(/[\s,]+/).filter(function(w){ return !/^(dr|mr|mrs|ms|eng)\.?$/i.test(w); })[0] || "" : ""; }
 function bookText(e, f, lang){
   var t = e[lang];
+  if(lang === "ar"){ var wa = f ? (bookPerson(f) || "أخوي") : "[الاسم]"; return t.replace(/\{N\}/g, wa).replace(/\{P\}/g, f ? bookPrice(f.c, false) : "[السعر]").replace(/\{R\}/g, f ? bookPrice(f.c, true) : "[السعر الأقل]"); }
   if(!f) return t.replace(/\{N\}/g, "[نام] بھائی").replace(/\{G\}/g, "Hi [Name],").replace(/\{P\}/g, lang === "ur" ? "[قیمت]" : "[price]").replace(/\{R\}/g, lang === "ur" ? "[کم قیمت]" : "[lower price]");
   var who = bookPerson(f), urName = who ? who + " بھائی" : "بھائی";
   t = t.replace(/\{N\}/g, urName).replace(/\{G\}/g, greetOf(f)).replace(/\{P\}/g, bookPrice(f.c, false)).replace(/\{R\}/g, bookPrice(f.c, true));
@@ -2654,16 +2985,18 @@ function bookPanel(f){   // f = a client from Client Follow-up, or null for the 
       [].forEach.call(tabs.children, function(x){ x.classList.toggle("on", x === b); });
       out.innerHTML = "";
       var how = document.createElement("p"); how.className = "hint"; how.style.margin = "6px 0"; how.textContent = e.how; out.appendChild(how);
-      var langs = f ? [bookUrdu(f) ? "ur" : "en"] : ["ur", "en"];
-      if(f) langs.push(langs[0] === "ur" ? "en" : "ur");
+      var arF = f && e.ar && isGulf(f.c) && !f.urd && /[\u0600-\u06FF]/.test(String(f.n||"")) && !/[A-Za-z]{3}/.test(String(f.n||""));   // 26 Dec: Arabic-named Gulf clients
+      var langs = f ? [bookUrdu(f) ? "ur" : arF ? "ar" : "en"] : ["ur", "en"].concat(e.ar ? ["ar"] : []);
+      if(f){ ["ur","en","ar"].forEach(function(l){ if(langs.indexOf(l) < 0 && (l !== "ar" || (e.ar && isGulf(f.c)))) langs.push(l); }); }
       langs.forEach(function(lang, i){
         var box = document.createElement("div"); if(f && i) box.style.display = "none";
         var pre = document.createElement("div"); pre.className = "bookpre" + (lang === "en" ? " en" : ""); pre.textContent = bookText(e, f, lang);
+        if(lang === "ar") pre.setAttribute("dir", "rtl");
         var row = document.createElement("div"); row.className = "btns";
-        var cp = document.createElement("button"); cp.className = "btn btn-sm"; cp.style.width = "auto"; cp.textContent = lang === "ur" ? "اردو کاپی کریں" : "English کاپی کریں";
+        var cp = document.createElement("button"); cp.className = "btn btn-sm"; cp.style.width = "auto"; cp.textContent = lang === "ur" ? "اردو کاپی کریں" : lang === "ar" ? "عربی کاپی کریں" : "English کاپی کریں";
         cp.onclick = function(){ copy(pre.textContent); };
         row.appendChild(cp); box.appendChild(pre); box.appendChild(row); out.appendChild(box);
-        if(f && i){ var sw = document.createElement("button"); sw.className = "btn2 btn-sm"; sw.textContent = lang === "ur" ? "اردو میں دیکھیں" : "English میں دیکھیں";
+        if(f && i){ var sw = document.createElement("button"); sw.className = "btn2 btn-sm"; sw.textContent = lang === "ur" ? "اردو میں دیکھیں" : lang === "ar" ? "عربی میں دیکھیں" : "English میں دیکھیں";
           sw.onclick = function(){ box.style.display = ""; sw.remove(); }; out.insertBefore(sw, box); }
       });
       if(f && e.act){
@@ -2707,14 +3040,15 @@ function renderPipe(){
       (f.note ? '<div class="hint" style="margin-top:4px">نوٹ: ' + esc(f.note) + '</div>' : '') +
       '<div class="btns">' +
       (f.link && /^https?:\/\//.test(f.link) ? '<a class="btn2 btn-sm" style="text-decoration:none;border-radius:10px" target="_blank" rel="noopener" href="' + esc(f.link) + '">پوسٹ کھولیں</a>' : '') +
-      (f.phone && waNum(f.phone, f.c) ? '<a class="btn2 btn-sm" style="text-decoration:none;border-radius:10px" target="_blank" rel="noopener" href="https://wa.me/' + waNum(f.phone, f.c) + '">واٹس ایپ کھولیں</a>' : '') +
+      (f.phone && waNum(f.phone, f.c) ? '<a class="btn2 btn-sm" style="text-decoration:none;border-radius:10px"' + waTarget() + ' href="' + esc(waHref(waNum(f.phone, f.c), "")) + '">واٹس ایپ کھولیں</a>' : '') +
       fuExtras(f) +
       (f.state === "followed" ? '<button class="btn2 btn-sm" data-a="rep">جواب آ گیا</button>' : '') +
       (f.state === "replied" ? '<button class="btn2 btn-sm" data-a="quote">Price بتا دی</button>' : '') +
       (f.state === "replied" || f.state === "quoted" ? '<button class="btn2 btn-sm" data-a="touch">آج رابطہ کر لیا</button><button class="btn2 btn-sm" data-a="won">Payment مل گئی</button>' : '') +
       '<button class="btn btn-sm" style="width:auto" data-a="book">جواب کی کتاب</button>' +
       '<button class="btn2 btn-sm" data-a="note">نوٹ</button>' +
-      (f.state !== "won" ? '<button class="btn2 btn-sm" data-a="lost">بات ختم</button>' : '') + '</div><div data-a="bookbox"></div></div>';
+      (f.state !== "won" ? '<button class="btn2 btn-sm" data-a="lost">بات ختم</button>' : '') + '</div><div data-a="bookbox"></div>' +
+      (f.state === "quoted" || f.state === "won" || (f.chk && Object.keys(f.chk).length) ? jobBox(f) : '') + '</div>';
     var on = function(a, fn){ var b = d.querySelector('[data-a="' + a + '"]'); if(b) b.onclick = fn; };
     on("rep", function(){ setStage(f, "replied"); });
     on("book", function(){ var bb = d.querySelector('[data-a="bookbox"]'); if(bb.children.length) bb.innerHTML = ""; else bb.appendChild(bookPanel(f)); });
@@ -2726,7 +3060,7 @@ function renderPipe(){
       setStage(f, "won", { amt: a.trim(), wat: Date.now() }); toast("مبارک ہو! 🎉");
     });
     on("note", function(){ var t = prompt("نوٹ لکھیں", f.note || ""); if(t !== null){ f.note = t.trim(); f.la = Date.now(); saveFollow(); renderFollow(); } });
-    fuWireExtras(d, f);
+    fuWireExtras(d, f); jobWire(d, f);
     if(!fuMatch(f)) d.style.display = "none";
     on("lost", function(){ if(confirm("اس گاہک سے بات ختم سمجھیں؟ بعد میں واپس بھی لا سکتے ہیں۔")) setStage(f, "lost", { prev: f.state }); });
     target.appendChild(d);
@@ -2752,6 +3086,7 @@ function renderPipe(){
   }
   if(!box.querySelector(".lead")) box.insertAdjacentHTML("afterbegin", '<p class="hint">ابھی کوئی جواب دینے والا گاہک نہیں۔ جس کا جواب آئے، Reminder والے خانے میں "جواب آ گیا" دبائیں، یا نیچے سے ہاتھ سے شامل کریں۔</p>');
   $("pipeDue").textContent = due;
+  if($("expTable")) $("expTable").innerHTML = expTable();
   if(due) $("pipeBox").open = true;
   if(fuQ.trim()){ $("fuBox").open = true; $("pipeBox").open = true; }
   fuFindInfo();
@@ -2920,6 +3255,8 @@ function renderToday(){
   row(cliDue === 0, cliDue ? 'گاہکوں سے رابطہ: <b class="en">' + cliDue + '</b> کو آج جواب یا Reminder' : "گاہکوں کا کوئی رابطہ باقی نہیں", cliDue ? "کھولیں" : "", function(){ $("pipeBox").open = true; $("pipeBox").scrollIntoView({behavior:"smooth"}); });
   row(fuDue === 0, fuDue ? 'Reminder: <b class="en">' + fuDue + '</b> کاروباروں کو آج بھیجنی ہے' : "کوئی Reminder باقی نہیں", fuDue ? "کھولیں" : "", function(){ $("fuBox").open = true; $("fuBox").scrollIntoView({behavior:"smooth"}); });
   row(sent >= 5, 'آج کے نئے پیغام: <b class="en">' + sent + '</b> بھیجے، ہدف <b class="en">5</b>' + (sent >= 5 ? "، مکمل" : '، <b class="en">' + (5 - sent) + '</b> باقی'), sent >= 5 ? "" : "تلاش پر جائیں", function(){ $("searchCard").scrollIntoView({behavior:"smooth"}); });
+  var wn = weekNums();
+  row(true, 'پچھلے سات دن: <b class="en">' + wn.sent + '</b> پیغام، <b class="en">' + wn.rep + '</b> جواب، <b class="en">' + wn.price + '</b> کو قیمت بتائی، <b class="en">' + wn.paid + '</b> سے پیسے ملے', "", null);
   var fr = dayGet("f");
   row(fr >= 3, 'فورم پر جواب اور پیغام: <b class="en">' + fr + '</b> بھیجے، ہدف <b class="en">3</b>', "ایک بھیجا", function(){ dayAdd("f", 1); renderToday(); toast("شاباش"); });
   /* weekly backup: a copy of the client list on the phone, in case both Sync passwords are forgotten and the phone is reset */
@@ -3509,6 +3846,9 @@ function mergeKey(k, a, b){   // a = local, b = remote; returns the merged entry
       var o = byId[f.id];
       if(!o){ byId[f.id] = f; order.push(f.id); }
       else if(when(f) > when(o) || (when(f) === when(o) && (rank[f.state]||0) > (rank[o.state]||0))) byId[f.id] = f;
+      if(o){ var w = byId[f.id], l = w === f ? o : f;   // 26 Dec: the experiment tag and first reply/price/payment times survive whichever copy wins
+        if(!w.exp && l.exp) w.exp = l.exp;
+        ["rpt","qt"].forEach(function(k){ if(l[k] && (!w[k] || l[k] < w[k])) w[k] = l[k]; }); }
     });
     return { v: JSON.stringify(capFollows(dropDeleted(order.map(function(id){ return byId[id]; })))), t: Math.max(a.t, b.t) };
   }

@@ -50,7 +50,7 @@ const { chromium } = require('playwright');
   await p.waitForTimeout(200); await p.click('#bookAll [data-k="trust"]');
   const all = await p.$$eval('#bookAll .bookpre', ps => ps.map(x => x.textContent));
   ok('B9 general book: both languages with placeholders', all.length === 2 && /\[نام\] بھائی/.test(all[0]) && /^Hi \[Name\],/.test(all[1]));
-  ok('B9b all nine situations listed', (await p.$$('#bookAll [data-k]')).length === 9);
+  ok('B9b all eleven situations listed (26 Dec: + video rejected, claim it yourself)', (await p.$$('#bookAll [data-k]')).length === 11);
   ok('B10 no page errors', !errs.length, errs.join(' | '));
   console.log(res.join('\n')); await b.close();
 })();
