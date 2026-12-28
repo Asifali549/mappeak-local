@@ -47,16 +47,16 @@ const { chromium } = require('playwright');
   await search('SA', 'سطحة', 'Dammam');
   const m1 = await msg('Riyadh Tow Truck');
   ok('P1 wrong category is named with the right one', /main category is "Shipping service", not "Towing service"/.test(m1) && /search for a tow truck/.test(m1), m1.slice(0, 400));
-  ok('P2 real problems as short lines, at most 3, wrong category first', bullets(m1) >= 2 && bullets(m1) <= 3 && /^• the main category/m.test(m1.split('\n').find(l => /^• /.test(l))), bullets(m1));
-  ok('P3 missing hours named; no "no website" / payment-details noise', /working hours are not on the listing/.test(m1) && !/website link|no website|payment|accessibility/i.test(m1));
-  ok('P4 offers a free detailed check and keeps the QR gift and opt-out', /check your whole profile in detail for free/.test(m1) && /free review QR card/.test(m1) && /Shall I send the card\?/.test(m1) && /won't message again/.test(m1) && /Asif, MapPeak Local/.test(m1));
+  ok('P2 exactly one problem, no bullet list, four lines at most', bullets(m1) === 0 && m1.trim().split('\n').length <= 4, m1);   // 28 Dec: short first message
+  ok('P3 no "no website" / payment-details noise', !/website link|no website|payment|accessibility/i.test(m1));
+  ok('P4 offers the screenshot and free steps, keeps the opt-out, no QR gift', /screenshot and the steps to fix it, free of charge\?/.test(m1) && /won't message again/.test(m1) && !/QR/.test(m1));
   const m2 = await msg('هيدروليك');
   ok('P5 "Car dealer" tow truck flagged too (Arabic-name business: Arabic message)', /"Car dealer" وليس "Towing service"/.test(m2) && /يدوّر سطحة/.test(m2), m2.slice(0, 300));
-  ok('P6 review gap against the real competitor', /عندكم 28 تقييم، و.* قريب منكم عنده \d+، فالزبون يشوفه أول/.test(m2), m2.slice(0, 400));
+  ok('P6 one problem only: the wrong category, no second (review-gap) line', !/قريب منكم عنده/.test(m2) && /وليس/.test(m2), m2.slice(0, 400));
   // 22 Nov (owner asked): Arab-run business (name only in Arabic letters) gets the first message in Arabic
   const a1 = await msg('سطحه الدمام');
-  ok('A1 Arabic name: Arabic message with intro, problems as lines, free check, QR gift, Urdu line, opt-out', /^السلام عليكم/.test(a1) && /أشتغل على صفحات المحلات/.test(a1) && /"Shipping service" وليس "Towing service"/.test(a1) && /أوقات العمل غير مكتوبة/.test(a1) && /أقدر أراجع صفحتكم كاملة مجاناً/.test(a1) && /بطاقة QR/.test(a1) && /تبغى أرسلها لك؟/.test(a1) && /اردو میں بات/.test(a1) && /ما راح أراسلك/.test(a1) && /آصف، MapPeak Local/.test(a1) && /أنا آصف/.test(a1) && bullets(a1) >= 2 && bullets(a1) <= 3, a1.slice(0, 500));
-  ok('A2 no English sentences in the Arabic message; two problems read "شيئين"', !/I looked at|Shall I send|cost you customers/.test(a1) && /ولاحظت شيئين/.test(m2));
+  ok('A1 Arabic name: short Arabic message (who, one problem, free steps, opt-out)', /^السلام عليكم/.test(a1) && /أنا آصف من باكستان/.test(a1) && /"Shipping service" وليس "Towing service"/.test(a1) && /مجاناً؟/.test(a1) && /ما راح أراسلك/.test(a1), a1.slice(0, 400));
+  ok('A2 no English sentences and no Urdu line in the Arabic message', !/I looked at|Shall I send|cost you customers/.test(a1) && !/اردو میں بات/.test(a1));
   const lbl = await card('سطحه الدمام').first().locator('[data-a="urdu"]').textContent();
   ok('A3 the copy button says Arabic, and no second Arabic button', /عربی پیغام/.test(lbl) && (await card('سطحه الدمام').first().locator('[data-a="arab"]').count()) === 0, lbl);
   ok('A4 an English-named Gulf business still gets English, with the Arabic option one tap away', /^Assalamu Alaikum/.test(m1) && (await card('Riyadh Tow Truck').first().locator('[data-a="arab"]').count()) === 1);
@@ -68,7 +68,7 @@ const { chromium } = require('playwright');
 
   await search('PK', 'plumber', 'Lahore');
   const u1 = await msg('Ali Plumbing');
-  ok('P10 Pakistan: Urdu message with the problems as lines, free check, QR gift', /ایک چیز نظر آئی جس سے/.test(u1) && /"Hardware store" لکھی ہے، "Plumber" نہیں/.test(u1) && /پلمبر ڈھونڈتا ہے/.test(u1) && /باریکی سے مفت جانچ/.test(u1) && /کارڈ بھیج دوں؟/.test(u1) && bullets(u1) >= 1, u1.slice(0, 300));
+  ok('P10 Pakistan: short Urdu message with the wrong category as the one problem', /"Hardware store" لکھی ہے، "Plumber" نہیں/.test(u1) && /پلمبر ڈھونڈتا ہے/.test(u1) && /مفت بھیج دوں؟/.test(u1) && bullets(u1) === 0, u1.slice(0, 300));
 
   await search('SA', 'garage door repair', 'Khobar');
   const t = await card('Garage Door Pros').first().textContent();

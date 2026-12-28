@@ -33,7 +33,7 @@ const { chromium } = require('playwright');
   const card = p.locator('#results .lead').filter({ has: p.locator('.name', { hasText: 'Sun Solar' }) });
   await card.locator('[data-a="urdu"]').click(); await p.waitForTimeout(200);
   const msg = await p.evaluate(() => navigator.clipboard.readText());
-  ok('B2 the WhatsApp message compares with the local shop', /Amjad Solar/.test(msg) && !/Sungrow|KFC/.test(msg), msg.slice(0, 80));
+  ok('B2 the WhatsApp message never names the maker\'s office or a chain (28 Dec: one problem, here the missing hours)', !/Sungrow|KFC/.test(msg) && msg.trim().split('\n').length <= 4, msg);
   ok('B3 no page errors', !errs.length, errs.join(' | '));
   console.log(res.join('\n')); await b.close();
 })();

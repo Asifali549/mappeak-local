@@ -82,10 +82,10 @@ const SCAN = JSON.stringify([
   await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: BASE });
   await p.locator('#results .lead').filter({ has: p.locator('.name', { hasText: 'Tariq Dental' }) }).first().locator('[data-a="urdu"]').click(); await p.waitForTimeout(150);
   const hm = await p.evaluate(() => navigator.clipboard.readText());
-  ok('I23 message names the second profile and the claim risk; no photo guess', /ایک اور پروفائل بھی ہے \("Dr\. Sample Malik"\)/.test(hm) && /حریف/.test(hm) && !/تصویریں پانچ سے/.test(hm), hm.slice(0, 600));
+  ok('I23 message names the second page on the same number (with the claim if unclaimed); no rival, no photo guess', /ایک اور صفحہ بھی بنا ہے \("Dr\. Sample Malik"\)/.test(hm) && !/حریف/.test(hm) && !/تصویریں پانچ سے/.test(hm), hm.slice(0, 600));
   await p.locator('#results .lead').filter({ has: p.locator('.name', { hasText: 'Rehmat Dental' }) }).first().locator('[data-a="urdu"]').click(); await p.waitForTimeout(150);
   const km = await p.evaluate(() => navigator.clipboard.readText());
-  ok('I24 Rehmat Dental: claim, 24 hours and "not a single review" (never "only 0 reviews")', /24 گھنٹے کھلا/.test(km) && /ایک بھی ریویو نہیں/.test(km) && !/صرف 0/.test(km) && /کلیم/.test(km), km.slice(0, 700));
+  ok('I24 Rehmat Dental: the claim is the one problem; never "only 0 reviews"', /کلیم نہیں ہوا/.test(km) && !/صرف 0/.test(km), km.slice(0, 700));
   // 26 Dec bug (owner found): pasted while USA was selected with "urgent only" on -> saved as US and hidden
   await p.evaluate(() => localStorage.removeItem('mp_leads')); await p.reload(); await p.waitForTimeout(600);
   await p.selectOption('#country', 'US'); await p.waitForTimeout(200);

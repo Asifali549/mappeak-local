@@ -43,10 +43,10 @@ const { chromium } = require('playwright');
   const first = t => (t.split('\n').find(l => /^• /.test(l)) || '');
 
   const m1 = await msg('Jithu Garage');
-  ok('C1 no category: named as the first problem, with the trade', /^• the listing has no main category at all/.test(first(m1)) && /search for car repair/.test(m1), first(m1));
+  ok('C1 no category: named as the one problem, with the trade', /the listing has no main category at all/.test(m1) && /search for car repair/.test(m1), first(m1));
   ok('C2 the card lists the missing category in Urdu', /کوئی بنیادی کیٹیگری ہی نہیں/.test(await card('Jithu Garage').textContent()));
   const m2 = await msg('QAMAR LIWA');
-  ok('C3 "Auto parts store" workshop: wrong category named with the right one', /^• the main category is "Auto parts store", not "Auto repair shop"/.test(first(m2)), first(m2));
+  ok('C3 "Auto parts store" workshop: wrong category named with the right one', /the main category is "Auto parts store", not "Auto repair shop"/.test(m2), first(m2));
   ok('C4 a real parts shop in the same search is not told it is wrong', !/main category/.test(await msg('Real Auto Spare')));
   ok('C5 right categories stay quiet ("Auto repair shop", "Car repair and maintenance service")', !/main category/.test(await msg('Fast Garage')) && !/main category/.test(await msg('Al Noor Car')));
   const m3 = await msg('Punjab Auto');
