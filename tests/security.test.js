@@ -13,14 +13,14 @@ let cloud={}, evil={};
   // old cloud content (plain), as today
   cloud = { mp_myEmail:{v:'mappeak.local@gmail.com',t:1}, mp_follow:{v:'[{"id":"o1","n":"Old Client","state":"waiting","at":1}]',t:1} };
   const A = await mk(); await setup(A, 'Correct-Horse-9', 'AIzaVICTIMKEY');
-  ok('S1 cloud now locked (no readable key or clients)', JSON.stringify(cloud).indexOf('AIzaVICTIMKEY')<0 && JSON.stringify(cloud).indexOf('Old Client')<0 && /enc1:/.test(JSON.stringify(cloud)));
+  ok('S1 cloud now locked (no readable key or clients)', JSON.stringify(cloud).indexOf('AIzaVICTIMKEY')<0 && JSON.stringify(cloud).indexOf('Old Client')<0 && /enc[12]:/.test(JSON.stringify(cloud)));
   ok('S2 status shows lock', /🔒/.test(await A.textContent('#syncState')));
   // second device, same password -> gets everything
   const B = await mk(); await setup(B, 'Correct-Horse-9');
   ok('S3 second device with same password opens it', (await B.inputValue('#apiKey'))==='AIzaVICTIMKEY');
   // device without password must not overwrite locked cloud
   const before = JSON.stringify(cloud); const C = await mk(); await setup(C, '');
-  ok('S4 device without password: no overwrite, asks for password', !/"v":"(?!enc1:)/.test(JSON.stringify(cloud)) && /پاس ورڈ/.test(await C.textContent('#syncState')));
+  ok('S4 device without password: no overwrite, asks for password', Object.keys(cloud).filter(k=>!/~\d+$/.test(k)).every(k=>/^enc[12]p?:/.test(String(cloud[k].v))) && /پاس ورڈ/.test(await C.textContent('#syncState')));
   // wrong password must not overwrite
   const D = await mk(); await setup(D, 'wrong-password-1');
   ok('S5 wrong password: no overwrite, warns', (await B.inputValue('#apiKey'))==='AIzaVICTIMKEY' && /نہیں ملتا/.test(await D.textContent('#syncState')));

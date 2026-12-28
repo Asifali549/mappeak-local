@@ -117,3 +117,7 @@ Last updated: 26 December 2026 (Pakistan time). Older sections below are history
 - Paper trading bots keep running untouched; review all together when each has ~30 trades.
 - Three other AIs were asked "best online work from zero"; none suggested a better path; two matched this one. Direction stays.
 - Before using an email found on a website, check that its address/city matches the lead.
+
+## 28 Dec 2026
+- DG Khan private hospitals pasted (Maps list + Local Scan): 13 of 20 unclaimed. WhatsApp tomorrow 11 AM-1 PM to 6 (#1205, #1206 with #1216 same phone, #1210, #1207 duplicate page, #1217, #1221). #1222 Al Noor and #1214 Al-Shifa are landlines (call only). #1211 Allied: check its bad reviews first.
+- Sync size fix pushed (gzip + parts). Owner to close and reopen the tool on phone and PC, then press "ابھی Sync کریں" on both.

@@ -3945,16 +3945,39 @@ async function syncKey(){
   syncKeyCache = { id: pass + "|" + url, key: key };
   return key;
 }
+/* 28 Dec: the lead list grew past what the Google sheet keeps in one cell, so searches on one device never reached the other.
+   Now each value is gzipped before it is sealed ("enc2:", about 5x smaller), and a sealed value longer than SYNC_PART
+   is stored in parts: the key itself holds "enc2p:<n>" and the parts go under "<key>~1" ... "<key>~n". */
+var SYNC_PART = 8000;   // small enough for a sheet cell (50,000) and for a script property (9 KB)
+async function zipBytes(u8, inflate){
+  var cs = inflate ? new DecompressionStream("gzip") : new CompressionStream("gzip");
+  return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(cs)).arrayBuffer());
+}
 async function sealV(key, k, plain){
-  var iv = crypto.getRandomValues(new Uint8Array(12));
-  var ct = await crypto.subtle.encrypt({ name:"AES-GCM", iv: iv, additionalData: new TextEncoder().encode(k) }, key, new TextEncoder().encode(plain));
-  return "enc1:" + b64e(iv) + ":" + b64e(ct);
+  var iv = crypto.getRandomValues(new Uint8Array(12)), data = new TextEncoder().encode(plain), zip = !!window.CompressionStream;
+  if(zip) data = await zipBytes(data, false);
+  var ct = await crypto.subtle.encrypt({ name:"AES-GCM", iv: iv, additionalData: new TextEncoder().encode(k) }, key, data);
+  return (zip ? "enc2:" : "enc1:") + b64e(iv) + ":" + b64e(ct);
 }
 async function openV(key, k, sealed){
-  var m = /^enc1:([^:]+):(.+)$/.exec(String(sealed||"")); if(!m) throw new Error("plain");
-  var pt = await crypto.subtle.decrypt({ name:"AES-GCM", iv: b64d(m[1]), additionalData: new TextEncoder().encode(k) }, key, b64d(m[2]));
+  var m = /^enc([12]):([^:]+):(.+)$/.exec(String(sealed||"")); if(!m) throw new Error("plain");
+  var pt = new Uint8Array(await crypto.subtle.decrypt({ name:"AES-GCM", iv: b64d(m[2]), additionalData: new TextEncoder().encode(k) }, key, b64d(m[3])));
+  if(m[1] === "2") pt = await zipBytes(pt, true);
   return new TextDecoder().decode(pt);
 }
+function syncJoin(raw, k){   // a value stored in parts is put back together; a missing part makes it unreadable (rejected, never overwritten blindly)
+  var v = String(raw[k].v || ""), m = /^enc2p:(\d{1,3})$/.exec(v); if(!m) return v;
+  var n = +m[1], all = "";
+  for(var i = 1; i <= n; i++){ var pk = raw[k + "~" + i]; if(!pk || typeof pk !== "object") return ""; all += String(pk.v || ""); }
+  return all;
+}
+function syncSplit(out, k, sealed, t){
+  if(sealed.length <= SYNC_PART){ out[k] = { v: sealed, t: t }; return; }
+  var n = Math.ceil(sealed.length / SYNC_PART);
+  out[k] = { v: "enc2p:" + n, t: t };
+  for(var i = 1; i <= n; i++) out[k + "~" + i] = { v: sealed.slice((i - 1) * SYNC_PART, i * SYNC_PART), t: t };
+}
+var SYNC_NAMES = { mp_leads:"لیڈ کی لسٹ", mp_follow:"Client Follow-up", mp_watch:"Suspended Listing Monitor", mp_days:"روز کی گنتی", mp_seen:"دیکھے ہوئے کاروبار" };
 async function syncPull(loud){
   var url = store.get("mp_syncUrl","");
   if(!url) return;
@@ -3966,11 +3989,11 @@ async function syncPull(loud){
     var key = await syncKey(), remote = {}, sealedSeen = false, rejected = 0;
     for(var rk in raw){
       if(SYNC_KEYS.indexOf(rk) < 0 || !raw[rk] || typeof raw[rk] !== "object") continue;
-      var isSealed = /^enc1:/.test(String(raw[rk].v||""));
+      var isSealed = /^enc[12]p?:/.test(String(raw[rk].v||""));
       if(isSealed) sealedSeen = true;
       if(key){
         if(!isSealed){ rejected++; continue; }   // with the lock on, unlocked data in the cloud is not trusted
-        try{ remote[rk] = { v: await openV(key, rk, raw[rk].v), t: +raw[rk].t || 0 }; }catch(e){ rejected++; }
+        try{ remote[rk] = { v: await openV(key, rk, syncJoin(raw, rk)), t: +raw[rk].t || 0 }; }catch(e){ rejected++; }
       } else if(!isSealed){ remote[rk] = { v: String(raw[rk].v), t: +raw[rk].t || 0 }; }
     }
     if(!key && sealedSeen){   // the cloud is locked but this device has no password: never overwrite it
@@ -3989,8 +4012,10 @@ async function syncPull(loud){
     var out = {};
     for(var mk in merged){
       if(!key){ out[mk] = merged[mk]; continue; }
-      if(remote[mk] && remote[mk].v === merged[mk].v && remote[mk].t === merged[mk].t) out[mk] = raw[mk];   // unchanged: keep the same sealed text
-      else out[mk] = { v: await sealV(key, mk, merged[mk].v), t: merged[mk].t };
+      if(remote[mk] && remote[mk].v === merged[mk].v && remote[mk].t === merged[mk].t && /^enc2/.test(String(raw[mk].v))){   // unchanged (and already small): keep the same sealed text and its parts
+        out[mk] = raw[mk]; var pm = /^enc2p:(\d+)$/.exec(String(raw[mk].v)); if(pm) for(var pi = 1; pi <= +pm[1]; pi++) out[mk + "~" + pi] = raw[mk + "~" + pi];
+      }
+      else syncSplit(out, mk, await sealV(key, mk, merged[mk].v), merged[mk].t);
     }
     var body = JSON.stringify(out);
     if(body !== JSON.stringify(raw)){
@@ -4005,7 +4030,8 @@ async function syncPull(loud){
   }catch(e){
     var partial = e && /^partial:/.test(e.message || "");
     try{ localStorage.setItem("mp_syncFail", String(Date.now())); }catch(x){}
-    syncSay(partial ? "Sync ادھوری رہی: گوگل اسکرپٹ نے سارا ڈیٹا محفوظ نہیں کیا (شاید ڈیٹا بہت بڑا ہے)۔ مجھے بتائیں۔" : "Sync میں مسئلہ آیا۔ لنک اور انٹرنیٹ چیک کریں۔");
+    var what = partial ? e.message.slice(8).split(",").map(function(k){ return SYNC_NAMES[k.replace(/~\d+$/,"")] || k.replace(/~\d+$/,""); }).filter(function(x, i, a){ return a.indexOf(x) === i; }).join("، ") : "";
+    syncSay(partial ? "Sync ادھوری رہی: گوگل اسکرپٹ نے یہ حصہ محفوظ نہیں کیا: " + what + "۔ مجھے بتائیں۔" : "Sync میں مسئلہ آیا۔ لنک اور انٹرنیٹ چیک کریں۔");
     if(loud) toast(partial ? "Sync ادھوری رہی" : "Sync میں مسئلہ آیا");
   }
   syncBusy = false;
