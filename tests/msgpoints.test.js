@@ -49,7 +49,7 @@ const { chromium } = require('playwright');
   ok('P1 wrong category is named with the right one', /main category is "Shipping service", not "Towing service"/.test(m1) && /search for a tow truck/.test(m1), m1.slice(0, 400));
   ok('P2 exactly one problem, no bullet list, four lines at most', bullets(m1) === 0 && m1.trim().split('\n').length <= 4, m1);   // 28 Dec: short first message
   ok('P3 no "no website" / payment-details noise', !/website link|no website|payment|accessibility/i.test(m1));
-  ok('P4 offers the screenshot and free steps, keeps the opt-out, no QR gift', /screenshot and the steps to fix it, free of charge\?/.test(m1) && /won't message again/.test(m1) && !/QR/.test(m1));
+  ok('P4 offers the screenshot and free steps, keeps the opt-out, no QR gift', /short report on your Google Business Profile and the steps to fix it, free of charge\?/.test(m1) && /won't message again/.test(m1) && !/QR/.test(m1));
   const m2 = await msg('هيدروليك');
   ok('P5 "Car dealer" tow truck flagged too (Arabic-name business: Arabic message)', /"Car dealer" وليس "Towing service"/.test(m2) && /يدوّر سطحة/.test(m2), m2.slice(0, 300));
   ok('P6 one problem only: the wrong category, no second (review-gap) line', !/قريب منكم عنده/.test(m2) && /وليس/.test(m2), m2.slice(0, 400));

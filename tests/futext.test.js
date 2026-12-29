@@ -1,4 +1,4 @@
-// 26 Nov (owner asked): "Reminder کاپی کریں" copies a reminder that matches the first message's offer (free check + review QR card)
+// 29 Dec: WhatsApp reminders are short (3 lines, report + free fix steps, opt-out). 26 Nov (owner asked): "Reminder کاپی کریں" copies a reminder that matches the first message's offer (free check + review QR card)
 // in the lead's language: Arabic-named Gulf shops in Arabic, Urdu-speaking Gulf and Pakistan in Urdu, other Gulf in English;
 // forum leads (manual cards) get a short note about their posted issue; email reminders are unchanged.
 const { chromium } = require('playwright');
@@ -31,13 +31,13 @@ const { chromium } = require('playwright');
     await p.waitForTimeout(500); return p.evaluate(() => navigator.clipboard.readText());
   };
   const ar = await txt('بنشر متنقل');
-  ok('T1 Arabic-named Saudi shop: Arabic reminder with the QR offer, question, opt-out and آصف', /^السلام عليكم، أرسلت لكم رسالة/.test(ar) && /بطاقة QR باسم محلكم/.test(ar) && /تبغى أرسلها لك؟/.test(ar) && /ما راح أراسلك/.test(ar) && /آصف، MapPeak Local$/.test(ar) && !/[A-Za-z]{3,}/.test(ar.replace('MapPeak Local', '').replace('QR', '')), ar);
+  ok('T1 Arabic-named Saudi shop: short Arabic reminder (report + free fix steps, opt-out, 3 lines)', /^السلام عليكم،\nأرسلت لكم قبل كم يوم عن الملف التجاري/.test(ar) && /تقرير عن ملفكم التجاري في قوقل مع طريقة إصلاحه مجاناً؟/.test(ar) && /ما راح أراسلك/.test(ar) && !/QR/.test(ar) && ar.trim().split('\n').length === 3, ar);   // 29 Dec: short
   const en = await txt('Riyadh Tyre');
-  ok('T2 English-named Gulf shop: English reminder with the same offer (no "fix one issue for free")', /free check of your whole profile/.test(en) && /review QR card/.test(en) && /Shall I send it\?/.test(en) && !/fix one issue/.test(en) && /Muhammad Asif Raza here/.test(en), en);
+  ok('T2 English-named Gulf shop: short English reminder with the report offer', /about the Google Business Profile of/.test(en) && /short report on your Google Business Profile and the steps to fix it, free of charge\?/.test(en) && /won't message again/.test(en) && !/QR|fix one issue/.test(en) && en.trim().split('\n').length === 3, en);
   const ur = await txt('Mehran');
-  ok('T3 Urdu-speaking Gulf shop: Urdu reminder with the QR offer', /^السلام علیکم/.test(ur) && /کیو آر کارڈ مفت/.test(ur) && /کارڈ بھیج دوں؟/.test(ur) && /دوبارہ پیغام نہیں کروں گا/.test(ur), ur);
+  ok('T3 Urdu-speaking Gulf shop: short Urdu reminder with the report offer', /^السلام علیکم،\n/.test(ur) && /گوگل بزنس پروفائل کی رپورٹ اور اسے ٹھیک کرنے کا طریقہ مفت بھیج دوں؟/.test(ur) && /دوبارہ پیغام نہیں کروں گا/.test(ur) && !/کیو آر/.test(ur) && ur.trim().split('\n').length === 3, ur);
   const pk = await txt('Sun Solar');
-  ok("T4 Pakistan: Urdu reminder signed in Urdu", /کارڈ بھیج دوں؟/.test(pk) && /Sun Solar Energy/.test(pk) && /محمد آصف رضا، MapPeak Local$/.test(pk), pk);
+  ok("T4 Pakistan: short Urdu reminder naming the business, report offer, opt-out", /Sun Solar Energy/.test(pk) && /کی رپورٹ اور اسے ٹھیک کرنے کا طریقہ مفت بھیج دوں؟/.test(pk) && /دوبارہ پیغام نہیں کروں گا۔$/.test(pk) && pk.trim().split('\n').length === 3, pk);
   const pw = await txt('PowerX');
   ok('T5 forum lead in the Gulf: short English note about their posted issue, no QR card', /issue you posted in the Google community/.test(pw) && !/QR/.test(pw), pw);
   const bs = await txt('Bolt Solar');

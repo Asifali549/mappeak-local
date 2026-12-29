@@ -1675,24 +1675,24 @@ function oneProblem(L, lang){
   var f = msgFacts(L), has = {}, r = L.rating, n = L.reviews || 0;
   f.iss.forEach(function(k){ has[k] = 1; }); if(f.claim) has.unclaimed = 1; if(f.gap) has.GAP = 1; dangerOf(L).forEach(function(k){ has[k] = 1; });
   var lowR = r != null && r < 4 && n >= 3, wu = whoWord(L, "ur"), we = whoWord(L, "en"), wa = whoWord(L, "ar");
-  if(has.unclaimed && lowR) return lang === "ur" ? "گوگل پر آپ کی ریٹنگ پانچ میں سے " + r + " دکھ رہی ہے، اور صفحہ کلیم نہ ہونے کی وجہ سے آپ ان ریویو کا جواب بھی نہیں دے سکتے"
-    : lang === "ar" ? "التقييم في قوقل " + r + " من 5، ولأن الصفحة مو موثّقة باسمكم ما تقدرون حتى تردّون على هالتقييمات"
-    : "your rating shows " + r + " out of 5, and because the page is not claimed in your name you can't even reply to those reviews";
-  if(has.unclaimed && has.dupProfile) return lang === "ur" ? "اسی نمبر سے گوگل پر ایک اور صفحہ بھی بنا ہے (\"" + L.dupNames[0] + "\")، اور یہ صفحہ ابھی تک آپ کے نام پر کلیم نہیں ہوا، اس لیے آپ نہ ریویو کا جواب دے سکتے ہیں نہ نمبر یا اوقات خود ٹھیک کر سکتے ہیں"
-    : lang === "ar" ? "فيه صفحة ثانية على نفس رقمكم (\"" + L.dupNames[0] + "\")، وهالصفحة لسه مو موثّقة باسمكم، فما تقدرون تردّون على التقييمات ولا تعدّلون رقمكم أو أوقاتكم"
-    : "there is a second page on Google with your number (\"" + L.dupNames[0] + "\"), and this one is not claimed in your name yet, so you can't reply to reviews or correct your number or hours";
-  if(has.unclaimed) return lang === "ur" ? "یہ ابھی تک آپ کے نام پر کلیم نہیں ہوا۔ اس وجہ سے آپ نہ " + wu + "وں کے ریویو کا جواب دے سکتے ہیں، نہ اپنا نمبر یا اوقات خود ٹھیک کر سکتے ہیں"
-    : lang === "ar" ? "الصفحة لسه مو موثّقة باسمكم، فما تقدرون تردّون على التقييمات ولا تعدّلون رقمكم أو أوقاتكم بنفسكم"
+  if(has.unclaimed && lowR) return lang === "ur" ? "گوگل پر آپ کی ریٹنگ پانچ میں سے " + r + " دکھ رہی ہے، اور پروفائل کلیم نہ ہونے کی وجہ سے آپ ان ریویو کا جواب بھی نہیں دے سکتے"
+    : lang === "ar" ? "التقييم في قوقل " + r + " من 5، ولأن الملف التجاري مو موثّق باسمكم ما تقدرون حتى تردّون على هالتقييمات"
+    : "your rating shows " + r + " out of 5, and because the profile is not claimed in your name you can't even reply to those reviews";
+  if(has.unclaimed && has.dupProfile) return lang === "ur" ? "اسی نمبر سے گوگل پر ایک اور پروفائل بھی بنی ہے (\"" + L.dupNames[0] + "\")، اور یہ پروفائل ابھی تک آپ کے نام پر کلیم نہیں ہوئی، اس لیے آپ نہ ریویو کا جواب دے سکتے ہیں نہ نمبر یا اوقات خود ٹھیک کر سکتے ہیں"
+    : lang === "ar" ? "فيه ملف تجاري ثاني على نفس رقمكم (\"" + L.dupNames[0] + "\")، وهالملف لسه مو موثّق باسمكم، فما تقدرون تردّون على التقييمات ولا تعدّلون رقمكم أو أوقاتكم"
+    : "there is a second Google Business Profile with your number (\"" + L.dupNames[0] + "\"), and this one is not claimed in your name yet, so you can't reply to reviews or correct your number or hours";
+  if(has.unclaimed) return lang === "ur" ? "یہ پروفائل ابھی تک آپ کے نام پر کلیم نہیں ہوئی۔ اس وجہ سے آپ نہ " + wu + "وں کے ریویو کا جواب دے سکتے ہیں، نہ اپنا نمبر یا اوقات خود ٹھیک کر سکتے ہیں"
+    : lang === "ar" ? "الملف التجاري لسه مو موثّق باسمكم، فما تقدرون تردّون على التقييمات ولا تعدّلون رقمكم أو أوقاتكم بنفسكم"
     : "it is not claimed in your name yet, so you can't reply to reviews or correct your own number or hours";
-  if(has.dupProfile) return lang === "ur" ? "اسی نمبر سے گوگل پر ایک اور صفحہ بھی بنا ہے (\"" + L.dupNames[0] + "\")، اس سے ریویو بٹ جاتے ہیں اور " + wu + " الجھ جاتا ہے"
-    : lang === "ar" ? "فيه صفحة ثانية على نفس رقمكم (\"" + L.dupNames[0] + "\")، فالتقييمات تتوزع و" + wa + " يحتار"
-    : "there is a second page on Google with your number (\"" + L.dupNames[0] + "\"), so your reviews are split and " + we + " get confused";
+  if(has.dupProfile) return lang === "ur" ? "اسی نمبر سے گوگل پر ایک اور پروفائل بھی بنی ہے (\"" + L.dupNames[0] + "\")، اس سے ریویو بٹ جاتے ہیں اور " + wu + " الجھ جاتا ہے"
+    : lang === "ar" ? "فيه ملف تجاري ثاني على نفس رقمكم (\"" + L.dupNames[0] + "\")، فالتقييمات تتوزع و" + wa + " يحتار"
+    : "there is a second Google Business Profile with your number (\"" + L.dupNames[0] + "\"), so your reviews are split and " + we + " get confused";
   var order = MSG_ORDER.filter(function(k){ return k !== "unclaimed" && k !== "dupProfile"; });
   for(var i = 0; i < order.length; i++){
     var k = order[i]; if(!has[k]) continue;
     if(k === "reviews10" && f.gap) continue;
-    if(k === "noHours") return lang === "ur" ? "صفحے پر کھلنے کے اوقات نہیں لکھے، تو " + wu + " کو پتہ نہیں چلتا کہ آپ کب ملیں گے"
-      : lang === "ar" ? "أوقات العمل مو مكتوبة، ف" + wa + " ما يعرف متى أنتم فاتحين" : "your opening hours are not on the page, so " + we + " don't know when you are open";
+    if(k === "noHours") return lang === "ur" ? "پروفائل پر کھلنے کے اوقات نہیں لکھے، تو " + wu + " کو پتہ نہیں چلتا کہ آپ کب ملیں گے"
+      : lang === "ar" ? "أوقات العمل مو مكتوبة، ف" + wa + " ما يعرف متى أنتم فاتحين" : "your opening hours are not on the profile, so " + we + " don't know when you are open";
     if(k === "ratingLow" && lowR) return lang === "ur" ? "گوگل پر آپ کی ریٹنگ پانچ میں سے " + r + " دکھ رہی ہے، اور نیا " + wu + " فیصلہ انہی ریویو کو دیکھ کر کرتا ہے"
       : lang === "ar" ? "التقييم في قوقل " + r + " من 5، و" + wa + " الجديد يقرر من هالتقييمات" : "your rating shows " + r + " out of 5, and new " + we + " decide by those reviews";
     var t = lang === "ar" ? arPoint(k, L) : lang === "ur" ? urPoint(k, L) : enPoint(k, L);
@@ -1705,9 +1705,9 @@ function fromUr(L){ return L.country === "PK" ? (/jampur|جام ?پور/i.test((
 function urduMsg(L){
   var doc = isDoc(L), p = oneProblem(L, "ur"), me = shortName().ur;
   return (doc ? "السلام علیکم ڈاکٹر صاحب / انتظامیہ،" : "السلام علیکم،") + "\n" +
-    (fromUr(L) ? "میں " + fromUr(L) + " سے " + me + " ہوں۔" : "میں " + me + " ہوں۔") + " گوگل میپس پر " + L.name + " کا صفحہ دیکھا" +
+    (fromUr(L) ? "میں " + fromUr(L) + " سے " + me + " ہوں۔" : "میں " + me + " ہوں۔") + " گوگل میپس پر " + L.name + " کی گوگل بزنس پروفائل دیکھی" +
     (p ? " تو " + p + "۔" : "، اس میں کچھ چیزیں ٹھیک ہو سکتی ہیں جن سے زیادہ " + whoWord(L, "ur") + " آپ تک پہنچیں۔") + "\n" +
-    "اجازت ہو تو اس کا سکرین شاٹ اور اسے ٹھیک کرنے کا طریقہ مفت بھیج دوں؟\n" +
+    "اجازت ہو تو آپ کی گوگل بزنس پروفائل کی رپورٹ اور اسے ٹھیک کرنے کا طریقہ مفت بھیج دوں؟\n" +
     "اگر ضرورت نہیں تو بتا دیں، دوبارہ پیغام نہیں کروں گا۔";
 }
 var PAKRE = /pakistan|lahor|karach|punjab|peshawar|multan|quetta|islamabad|rawalpindi|faisalabad|sialkot|gujranwala|sindh|desi|karahi|nihari|haleem|sajji|pathan|kashmir/i;
@@ -1726,9 +1726,9 @@ function aeMsg(L){
   if(L.urd && L.country !== "PK") return urduMsg(L);
   var p = oneProblem(L, "en"), pk = L.country === "PK", me = shortName().en;
   return "Assalamu Alaikum" + (isDoc(L) ? " Doctor Sahib / Management" : "") + ",\n" +
-    "I'm " + me + (pk ? (fromUr(L) === "جام پور" ? " from Jampur" : "") : " from Pakistan") + ". I looked at " + L.name + " on Google Maps" +
+    "I'm " + me + (pk ? (fromUr(L) === "جام پور" ? " from Jampur" : "") : " from Pakistan") + ". I looked at the Google Business Profile of " + L.name + " on Google Maps" +
     (p ? " and noticed that " + p + "." : " and saw a few things that could bring more " + whoWord(L, "en") + " to you.") + "\n" +
-    "If you allow me, shall I send you a screenshot and the steps to fix it, free of charge?\n" +
+    "If you allow me, shall I send you a short report on your Google Business Profile and the steps to fix it, free of charge?\n" +
     "If you don't need it, just tell me and I won't message again.";
 }
 function waText(L){ return isGulf(L.country) ? gulfMsg(L) : urduMsg(L); }   // same text as the card's main copy button (Urdu / English by the business)
@@ -1837,8 +1837,8 @@ function arPoint(k, L){
 function arMsg(L){
   var p = oneProblem(L, "ar"), me = shortName().ar;
   return (isDoc(L) ? "السلام عليكم دكتور / الإدارة،" : "السلام عليكم،") + "\n" +
-    "أنا " + me + " من باكستان، شفت صفحة \"" + L.name + "\" في خرائط قوقل" + (p ? " ولاحظت إن " + p + "." : " وفيه أشياء ممكن تتعدّل وتجيب لكم زبائن أكثر.") + "\n" +
-    "تسمح لي أرسل لك صورة توضّح المشكلة وطريقة إصلاحها مجاناً؟\n" +
+    "أنا " + me + " من باكستان، شفت الملف التجاري لـ\"" + L.name + "\" في خرائط قوقل" + (p ? " ولاحظت إن " + p + "." : " وفيه أشياء ممكن تتعدّل وتجيب لكم زبائن أكثر.") + "\n" +
+    "تسمح لي أرسل لك تقرير عن ملفكم التجاري في قوقل مع طريقة إصلاحه مجاناً؟\n" +
     "إذا ما تحتاج، قل لي وما راح أراسلك مرة ثانية.";
 }
 function townSuffix(c, t){
@@ -2584,26 +2584,21 @@ function senderName(){ var nm = ($("myName").value||"").trim() || "Asif", me = /
 function followText(f){
   var me = senderName();
   if(isGulf(f.c) && !f.urd){
-    if(!f.manual && arabicName({ name: f.n })){
-      return "السلام عليكم، أرسلت لكم رسالة قبل كم يوم عن صفحتكم في خرائط قوقل.\n\n" +
-        "عرضي ما زال قائم: أراجع صفحتكم مجاناً وأقول لكم وش يحتاج تعديل، وأهديكم بطاقة QR باسم محلكم، الزبون يمسحها بجواله ويكتب تقييمه في قوقل مباشرة. بدون أي تكلفة وبدون كلمة سر.\n\n" +
-        "تبغى أرسلها لك؟\n\n" +
-        "إذا ما تبغى، قل لي وما راح أراسلك مرة ثانية.\n" + me.ar + "، MapPeak Local";
+    if(!f.manual && arabicName({ name: f.n })){   // 29 Dec (owner asked): reminders are short too, same offer as the first message
+      return "السلام عليكم،\nأرسلت لكم قبل كم يوم عن الملف التجاري لـ\"" + f.n + "\" في خرائط قوقل. تسمح لي أرسل لك تقرير عن ملفكم التجاري في قوقل مع طريقة إصلاحه مجاناً؟\n" +
+        "إذا ما تحتاج، قل لي وما راح أراسلك مرة ثانية.";
     }
     if(f.manual) return "Hi, " + me.en + " here from MapPeak Local. I messaged you a few days ago about the Google Business Profile issue you posted in the Google community.\n\nDid it get sorted? If not, I'm happy to look at it with you for free and tell you exactly what to do next. No password needed.\n\nIf you'd rather not hear from me, just say so and I won't message again.";
-    return "Hello again, " + me.en + " here from MapPeak Local. I messaged you a few days ago about " + f.n + " on Google Maps.\n\n" +
-      "My offer is still open: a free check of your whole profile with exactly what to fix, and a free review QR card with your shop's name that customers scan to leave a Google review. No cost, no password.\n\n" +
-      "Shall I send it?\n\nIf you'd rather not hear from me, just say so and I won't message again.";
+    return "Assalamu Alaikum,\nI messaged you a few days ago about the Google Business Profile of " + f.n + " on Google Maps. Shall I send you a short report on your Google Business Profile and the steps to fix it, free of charge?\n" +
+      "If you don't need it, just tell me and I won't message again.";
   }
   if(isWA(f.c)){
     if(f.manual) return "السلام علیکم، میں " + me.ur + "، MapPeak Local سے۔ چند دن پہلے گوگل کمیونٹی والی آپ کی پوسٹ کے بارے میں پیغام بھیجا تھا۔\n\n" +
       "کیا مسئلہ حل ہو گیا؟ اگر ابھی بھی ہے تو میں مفت میں دیکھ کر بتا سکتا ہوں کہ آگے کیا کرنا ہے، کسی پاس ورڈ کی ضرورت نہیں۔\n\n" +
       "اگر ضرورت نہیں تو بتا دیں، دوبارہ پیغام نہیں کروں گا۔";
     return "السلام علیکم،\n" +
-      "چند دن پہلے میں نے گوگل میپس پر آپ کے کاروبار " + f.n + " کے بارے میں پیغام بھیجا تھا" + (f.ur ? "، کہ " + f.ur : "") + "۔\n\n" +
-      "میری پیشکش ابھی بھی ہے: آپ کے پورے پروفائل کی مفت جانچ کہ کیا کیا ٹھیک کرنا ہے، اور آپ کی دکان کے نام کا ریویو والا کیو آر کارڈ مفت۔ نہ کوئی پیسے، نہ کوئی پاس ورڈ۔\n\n" +
-      "کارڈ بھیج دوں؟\n\n" +
-      "اگر ضرورت نہیں تو بتا دیں، دوبارہ پیغام نہیں کروں گا۔\n" + me.ur + "، MapPeak Local";
+      "چند دن پہلے گوگل میپس پر " + f.n + " کی گوگل بزنس پروفائل کے بارے میں پیغام بھیجا تھا۔ اجازت ہو تو آپ کی گوگل بزنس پروفائل کی رپورٹ اور اسے ٹھیک کرنے کا طریقہ مفت بھیج دوں؟\n" +
+      "اگر ضرورت نہیں تو بتا دیں، دوبارہ پیغام نہیں کروں گا۔";
   }
   /* email reminder: sent as a Reply in the same Gmail thread, so no subject line */
   var first = f.first ? f.first.replace(/\.$/, "") : "";
