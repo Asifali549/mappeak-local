@@ -121,3 +121,7 @@ Last updated: 26 December 2026 (Pakistan time). Older sections below are history
 ## 28 Dec 2026
 - DG Khan private hospitals pasted (Maps list + Local Scan): 13 of 20 unclaimed. WhatsApp tomorrow 11 AM-1 PM to 6 (#1205, #1206 with #1216 same phone, #1210, #1207 duplicate page, #1217, #1221). #1222 Al Noor and #1214 Al-Shifa are landlines (call only). #1211 Allied: check its bad reviews first.
 - Sync size fix pushed (gzip + parts) and confirmed on his real phone + PC the same evening: the PC hospital leads (#1205) arrived on the phone.
+
+## 29 Dec 2026
+- Forum replies paused for one week (to 5 Jan), owner agreed: see the note at the top of LEADS_ROUTINE.md.
+- Short first messages (one problem, report + free fix steps offer, opt-out) and 3-line WhatsApp reminders are live. Today 11 AM-1 PM: six DG Khan hospitals (#1205, #1206, #1210, #1207, #1217, #1221).

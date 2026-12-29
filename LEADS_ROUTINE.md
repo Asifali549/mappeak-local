@@ -1,3 +1,5 @@
+> **FORUM REPLIES PAUSED 29 Dec 2026 to 5 Jan 2027 (owner agreed).** Reason: 15 threads we had answered were marked duplicate at once on 28 Dec, most new threads are "Soft locked" (only Product Experts + the poster can reply), and a Gold PE publicly told a volunteer not to answer PE-request posts with "walls of AI". During the pause each run still does Gmail (clients, KDP, Etsy) and only glances at the forum: report a thread only if it is open, has no PE reply and does not ask for a Product Expert. On 5 Jan look again and decide with the owner.
+
 # MapPeak leads routine (runs inside the owner's main chat)
 
 From 8 Nov 2026 the twice-daily leads search runs **inside the main chat**, not as a separate scheduled task.
