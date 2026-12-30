@@ -125,3 +125,9 @@ Last updated: 26 December 2026 (Pakistan time). Older sections below are history
 ## 29 Dec 2026
 - Forum replies paused for one week (to 5 Jan), owner agreed: see the note at the top of LEADS_ROUTINE.md.
 - Short first messages (one problem, report + free fix steps offer, opt-out) and 3-line WhatsApp reminders are live. Today 11 AM-1 PM: six DG Khan hospitals (#1205, #1206, #1210, #1207, #1217, #1221).
+
+## 30 Dec 2026 (morning run)
+- 29 Dec evening: TWO yeses. (1) Madinah lead (مركز نجوم المملكة): got QR card; wants a NEW profile for his mobile tyre service ("بنشر متنقل الأمانة العالية", name from his active CR); quoted 199 SAR, pay after the profile is live; agreed ("طيب ابشر"). Use the 2nd number on the truck (1st is on the shop profile). Sent create steps (service area, no address, verify later). Next: name sticker on truck, verification video, then add MapPeak as Manager.
+- (2) #1207 Azeem Surgical Hospital, DG Khan: "please fix it, we'll pay". Unclaimed + duplicate #1219. Message drafted: 5,000 PKR after work, asks for hospital Gmail, real hours, staff for the verify video; send ~9-10 AM with the Urdu picture report.
+- #3393 Jeddah: manager's deputy messaged 29 Dec; waiting.
+- Gmail: only a forum notification (Diamond PE thread, no action). Forum still paused to 5 Jan.
