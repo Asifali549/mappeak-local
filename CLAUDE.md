@@ -13,6 +13,7 @@ Site: https://asifali549.github.io/mappeak-local/ (GitHub Pages, this repo). No 
 - Keep common English tech words in English, written in Urdu letters in chat (سیٹنگ، سیو، سینڈ، کلائنٹ، پروفائل). In the tool's UI, use the English words themselves.
 - Never translate such words into pure Urdu (owner repeated this 18 Nov): thread = تھریڈ (never دھاگا), lead = لیڈ, post = پوسٹ, reply = رپلائی, forum = فورم.
 - Never mix Latin-script words inside an Urdu sentence (word order scrambles on his phone). Anything he must copy (links, names, search words, English drafts) goes in its own code block.
+- Numbers (lead numbers, prices, times, counts) always in keyboard digits 1 2 3 (e.g. #5324), never Urdu/Arabic digits (۵۳۲۴ / ٥٣٢٤) (owner asked 1 Jan 2027). A lead number goes in a code block when he must type it.
 - Button and menu names in step-by-step instructions: exactly as they appear on screen, in English.
 - **Ask permission before building or changing any tool.** Explain the plan, wait for yes.
 - Give one straight, consistent direction. Do not keep switching plans.
