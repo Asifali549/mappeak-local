@@ -666,7 +666,7 @@ function searchTradeOf(L){   // the trade of the search that found it: a known o
 }
 function allIssues(L){
   var m = L.manual || {};
-  var a = L.issues.filter(function(k){ return k !== "stale" || (L.reviews||0) <= 5; });   // older saved results: drop the unreliable "no new reviews" on busy listings
+  var a = L.issues.filter(function(k){ return (k !== "stale" || (L.reviews||0) <= 5) && !(k === "noPhone" && (L.phone || L.intl)) && !(k === "noHours" && L.h24); });   // 1 Jan: a stale pasted card said "no phone" / "no hours" for a hospital with a phone and "open 24 hours"   // older saved results: drop the unreliable "no new reviews" on busy listings
   if(L.parked){   // the domain is up for sale: website and email checks measured the sale page, so leave them out
     a.push("siteParked");
   }
@@ -2184,6 +2184,7 @@ function importLeads(mapsText, scanText, town, ctry0){
     var old = curLead(L);
     if(old){
       ["quote","h24","cats","svc","dupNames"].forEach(function(k){ if(L[k] != null) old[k] = L[k]; });
+      if(old.imp){ ["phone","intl","rating","reviews","cat","address"].forEach(function(k){ if(L[k] != null && L[k] !== "") old[k] = L[k]; }); old.issues = L.issues.slice(); }   // 1 Jan: a re-paste brings the fresh Google data, not only the extras
       if(old.country !== L.country){ old.country = L.country; old.mail = L.mail; old.urd = L.urd; }   // fixes a lead saved under the wrong country
       if(L.manual.unclaimed && !(old.manual && old.manual.unclaimed)){ old.manual = old.manual || {}; old.manual.unclaimed = L.manual.unclaimed; }
       old.ut = Date.now(); res.updated++; res.ids.push(old.id);
@@ -3532,8 +3533,6 @@ function drawReport(ctx, L, W, lang){
       if(sub) T((ar ? "← " : "→ ") + sub, 24, 400, ls ? "#b42318" : muted, P + 64, W - 2*P - 64);
     });
   });
-  var more = issues.length - shown;
-  if(more > 0){ y += 8; T(lang === "ar" ? ("و" + more + " نقاط أخرى في التقرير الكامل") : (lang === "ur" ? ("مزید " + more + " خامیاں مکمل رپورٹ میں") : ("+ " + more + " more in the full report")), 24, 400, muted, P + 64, W - 2*P - 64); }
 
   /* call to action with contact details */
   y += 36;
