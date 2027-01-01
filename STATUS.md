@@ -131,3 +131,4 @@ Last updated: 26 December 2026 (Pakistan time). Older sections below are history
 - (2) #1207 Azeem Surgical Hospital, DG Khan: "please fix it, we'll pay". Unclaimed + duplicate #1219. Message drafted: 5,000 PKR after work, asks for hospital Gmail, real hours, staff for the verify video; send ~9-10 AM with the Urdu picture report.
 - #3393 Jeddah: manager's deputy messaged 29 Dec; waiting.
 - Gmail: only a forum notification (Diamond PE thread, no action). Forum still paused to 5 Jan.
+- 1 Jan: #5323 New city dental care (Rajanpur, English first message) replied "G bhej dain" after the reminder. Picture report updated (owner asked): loss line per problem, patients for clinics, photos in the unclaimed line (report + first message), plus-code/duplicate shown, max 5, no website upsell; Sync keeps hand answers from both devices. Suite 550/550.

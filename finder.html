@@ -594,7 +594,11 @@ var CHECKS = {
   noMetaDesc: [8,"ویب سائٹ پر گوگل کے لیے تعارف نہیں","The website is missing a description for Google search results","Add a short page description with the service and city"],
   noTitle:    [5,"ویب سائٹ کے صفحے کا عنوان نہیں","The website has no page title for Google","Add a page title with the business name, service and city"],
   fbStale:    [5,"فیس بک پر تین مہینے سے پوسٹ نہیں","No recent activity on the Facebook page","Post a short update or photo of recent work every week"],
-  noAttributes:[4,"ادائیگی اور سہولت کی معلومات نہیں","Payment and accessibility details are missing on the listing","Fill in payment options and accessibility details"]
+  noAttributes:[4,"ادائیگی اور سہولت کی معلومات نہیں","Payment and accessibility details are missing on the listing","Fill in payment options and accessibility details"],
+  dupProfile: [18,"اسی نمبر پر دوسری پروفائل","A second Google profile uses your phone number","Merge or remove the duplicate profile"],
+  plusCode:   [12,"پتے کی جگہ صرف کوڈ","The address shows only a plus code, no street or area","Add the street and area to the address"],
+  h24:        [12,"24 گھنٹے کھلا لکھا ہے","Google says open 24 hours","Set the real opening hours"],
+  noServices: [8,"کوئی سروس نہیں لکھی","No services are listed on the profile","List the main services"]
 };
 var FREEHOST = /(^|\.)(godaddysites\.com|wixsite\.com|business\.site|weebly\.com|square\.site|wordpress\.com|blogspot\.com|webflow\.io|carrd\.co|sites\.google\.com|yolasite\.com|jimdosite\.com|generacdealers\.com|dealerlocator\.com|homeadvisor\.com|angi\.com|yelp\.com|nextdoor\.com|linktr\.ee)$/i;
 function hostOf(url){ try{ return new URL(url).hostname.toLowerCase().replace(/^www\./,""); }catch(e){ return ""; } }
@@ -1681,9 +1685,9 @@ function oneProblem(L, lang){
   if(has.unclaimed && has.dupProfile) return lang === "ur" ? "اسی نمبر سے گوگل پر ایک اور پروفائل بھی بنی ہے (\"" + L.dupNames[0] + "\")، اور یہ پروفائل ابھی تک آپ کے نام پر کلیم نہیں ہوئی، اس لیے آپ نہ ریویو کا جواب دے سکتے ہیں نہ نمبر یا اوقات خود ٹھیک کر سکتے ہیں"
     : lang === "ar" ? "فيه ملف تجاري ثاني على نفس رقمكم (\"" + L.dupNames[0] + "\")، وهالملف لسه مو موثّق باسمكم، فما تقدرون تردّون على التقييمات ولا تعدّلون رقمكم أو أوقاتكم"
     : "there is a second Google Business Profile with your number (\"" + L.dupNames[0] + "\"), and this one is not claimed in your name yet, so you can't reply to reviews or correct your number or hours";
-  if(has.unclaimed) return lang === "ur" ? "یہ پروفائل ابھی تک آپ کے نام پر کلیم نہیں ہوئی۔ اس وجہ سے آپ نہ " + wu + "وں کے ریویو کا جواب دے سکتے ہیں، نہ اپنا نمبر یا اوقات خود ٹھیک کر سکتے ہیں"
-    : lang === "ar" ? "الملف التجاري لسه مو موثّق باسمكم، فما تقدرون تردّون على التقييمات ولا تعدّلون رقمكم أو أوقاتكم بنفسكم"
-    : "it is not claimed in your name yet, so you can't reply to reviews or correct your own number or hours";
+  if(has.unclaimed) return lang === "ur" ? "یہ پروفائل ابھی تک آپ کے نام پر کلیم نہیں ہوئی۔ اس وجہ سے آپ نہ " + wu + "وں کے ریویو کا جواب دے سکتے ہیں، نہ اپنا نمبر یا اوقات خود ٹھیک کر سکتے ہیں، نہ اپنی طرف سے تصویریں لگا سکتے ہیں"
+    : lang === "ar" ? "الملف التجاري لسه مو موثّق باسمكم، فما تقدرون تردّون على التقييمات ولا تعدّلون رقمكم أو أوقاتكم ولا تضيفون صوركم بنفسكم"
+    : "it is not claimed in your name yet, so you can't reply to reviews, correct your own number or hours, or add your own photos";
   if(has.dupProfile) return lang === "ur" ? "اسی نمبر سے گوگل پر ایک اور پروفائل بھی بنی ہے (\"" + L.dupNames[0] + "\")، اس سے ریویو بٹ جاتے ہیں اور " + wu + " الجھ جاتا ہے"
     : lang === "ar" ? "فيه ملف تجاري ثاني على نفس رقمكم (\"" + L.dupNames[0] + "\")، فالتقييمات تتوزع و" + wa + " يحتار"
     : "there is a second Google Business Profile with your number (\"" + L.dupNames[0] + "\"), so your reviews are split and " + we + " get confused";
@@ -3341,19 +3345,19 @@ var RT = {
         reviews:"reviews", noRating:"No rating yet", strength:"Profile strength", lv:["Needs attention","Fair","Strong"],
         vs:"You vs. the top competitor nearby", you:"You", them:"Top competitor nearby", compRev:"Competitor's reviews",
         gap:function(n, cr, r){ return n + " has " + cr + " reviews and you have " + r + ". Customers usually call the business with more reviews first."; }, g:["Fix first","Important","Quick wins"], none:"No major issues found.",
-        site:"No website yet? We can also build you a simple one-page website together with the profile fix, at a discounted combined price.", next:"Next step", cta:"We can fix these for you, step by step and within Google's guidelines. Reply to this message and we'll send a free action plan.",
+        site:"No website yet? We can also build you a simple one-page website together with the profile fix, at a discounted combined price.", next:"Next step", cta:"If you allow me, I will fix all of this for you within Google's rules. You pay only after the work is done.",
         foot:"We never post fake reviews or offer incentives for reviews." },
   ar: { title:"تقرير فحص ملف Google التجاري", by:"أعدّه فريق MapPeak Local", issues:"مشكلات تم رصدها", urgent:"عاجلة", rating:"التقييم",
         reviews:"تقييماً", noRating:"لا يوجد تقييم", strength:"قوة الملف", lv:["يحتاج إلى اهتمام","مقبول","قوي"],
         vs:"مقارنة مع أقوى منافس قريب", you:"نشاطكم", them:"أقوى منافس قريب", compRev:"تقييمات المنافس",
         gap:function(n, cr, r){ return "لدى " + n + " عدد " + cr + " تقييماً، ولديكم " + r + ". العملاء يتصلون عادةً بصاحب التقييمات الأكثر أولاً."; }, g:["أصلحوها أولاً","مهمة","تحسينات سريعة"], none:"لم يتم رصد مشكلات كبيرة.",
-        site:"ليس لديكم موقع إلكتروني؟ يمكننا أيضاً إنشاء موقع بسيط من صفحة واحدة مع إصلاح الملف، بسعر مخفّض للباقة.", next:"الخطوة التالية", cta:"يمكننا إصلاح هذه النقاط لكم خطوة بخطوة ووفق إرشادات Google. ردّوا على هذه الرسالة وسنرسل لكم خطة عمل مجانية.",
+        site:"ليس لديكم موقع إلكتروني؟ يمكننا أيضاً إنشاء موقع بسيط من صفحة واحدة مع إصلاح الملف، بسعر مخفّض للباقة.", next:"الخطوة التالية", cta:"إذا تسمحون، أصلح لكم كل هذا حسب أنظمة قوقل، والدفع بعد ما يخلص الشغل.",
         foot:"لا ننشر تقييمات مزيفة ولا نقدّم أي مقابل للتقييمات." },
   ur: { title:"گوگل بزنس پروفائل کی جانچ", by:"تیار کردہ: میپ پیک لوکل (MapPeak Local)", issues:"خامیاں ملیں", urgent:"فوری", rating:"ریٹنگ",
         reviews:"ریویو", noRating:"ابھی ریٹنگ نہیں", strength:"پروفائل کی مضبوطی", lv:["توجہ کی ضرورت","درمیانی","مضبوط"],
         vs:"آپ اور قریب کا سب سے مضبوط مقابلے والا", you:"آپ کی دکان", them:"قریب کا سب سے مضبوط مقابلے والا", compRev:"مقابلے والے کے ریویو",
         gap:function(n, cr, r){ return n + " کے " + cr + " ریویو ہیں اور آپ کے صرف " + r + "۔ گاہک عام طور پر پہلے زیادہ ریویو والے کو فون کرتا ہے۔"; }, g:["پہلے ٹھیک کریں","اہم","جلدی والی بہتریاں"], none:"کوئی بڑی خامی نہیں ملی۔",
-        site:"آپ کی ویب سائٹ نہیں ہے؟ پروفائل ٹھیک کرنے کے ساتھ ہم آپ کی ایک صفحے کی ویب سائٹ بھی بنا سکتے ہیں، دونوں ایک ساتھ رعایتی قیمت پر۔", next:"اگلا قدم", cta:"ہم یہ سب خامیاں گوگل کے اصولوں کے مطابق، قدم بہ قدم آپ کے لیے ٹھیک کر سکتے ہیں۔ اس پیغام کا جواب دیں، ہم مفت لائحہ عمل بھیج دیں گے۔",
+        site:"آپ کی ویب سائٹ نہیں ہے؟ پروفائل ٹھیک کرنے کے ساتھ ہم آپ کی ایک صفحے کی ویب سائٹ بھی بنا سکتے ہیں، دونوں ایک ساتھ رعایتی قیمت پر۔", next:"اگلا قدم", cta:"اجازت ہو تو یہ سب میں آپ کے لیے گوگل کے اصولوں کے مطابق ٹھیک کر دوں۔ فیس کام پورا ہونے کے بعد۔",
         foot:"ہم جعلی ریویو نہیں لگاتے اور نہ ریویو کے بدلے کوئی انعام دیتے ہیں۔" }
 };
 var logoImg = null;
@@ -3369,6 +3373,62 @@ function wrapLines(ctx, text, maxW){
 function fitText(ctx, t, maxW){ t = String(t||""); if(ctx.measureText(t).width <= maxW) return t; while(t.length > 1 && ctx.measureText(t + "…").width > maxW) t = t.slice(0, -1); return t + "…"; }
 function cleanBiz(n){ return String(n||"").replace(/\s*\((pvt|private)[^)]*\)?\s*(ltd\.?|limited)?\s*$/i,"").replace(/\s+(pvt\.?|private)\s*(ltd\.?|limited)?\.?\s*$/i,"").trim() || String(n||""); }
 function rrect(ctx, x, y, w, h, r){ ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+/* 1 Jan 2027 (owner asked): the picture report speaks like the short message. Each problem gets the loss it causes ("نقصان: ..."),
+   clinics say patients, 0 reviews says "not a single review", pasted-lead signals (plus code, duplicate, 24h, no services) are shown,
+   at most 5 problems, no website upsell, one short next-step line. */
+function reportIssues(L){
+  var a = mailIssues(L).slice();
+  dangerOf(L).forEach(function(k){ if(CHECKS[k] && a.indexOf(k) < 0) a.push(k); });
+  return a.sort(function(x, y){ return CHECKS[y][0] - CHECKS[x][0]; });
+}
+var LOSS = {
+  ur: { unclaimed:"آپ نہ ریویو کا جواب دے سکتے ہیں، نہ اپنا نمبر یا اوقات ٹھیک کر سکتے ہیں، نہ اپنی طرف سے تصویریں لگا سکتے ہیں",
+    reviews0:"{w} عموماً بغیر ریویو والے کو چھوڑ کر اگلے پر چلے جاتے ہیں", reviews10:"{w} عموماً زیادہ ریویو والے کو پہلے فون کرتے ہیں", reviews20:"{w} عموماً زیادہ ریویو والے کو پہلے فون کرتے ہیں",
+    noRating:"{w} کو آپ کے کام کا اندازہ نہیں ہوتا", ratingLow:"نیا {w} فیصلہ انہی ستاروں کو دیکھ کر کرتا ہے", ratingMid:"ساڑھے چار سے اوپر والے سرچ میں زیادہ نمایاں ہوتے ہیں",
+    noHours:"{w} کو پتہ نہیں چلتا کہ آپ کب ملیں گے", hoursMismatch:"{w} کو پتہ نہیں چلتا کہ آپ کب ملیں گے", h24:"رات کو آنے والا {w} بند دروازہ دیکھ کر برا ریویو دے سکتا ہے",
+    plusCode:"نیا {w} آسانی سے آپ تک نہیں پہنچ پاتا", dupProfile:"ریویو دو جگہ بٹ جاتے ہیں اور {w} الجھ جاتا ہے", noServices:"{w} کو پتہ نہیں چلتا کہ آپ کیا کیا کام کرتے ہیں",
+    noPhone:"{w} آپ کو فون ہی نہیں کر سکتا", phoneMismatch:"{w} غلط نمبر پر فون کر کے واپس چلا جاتا ہے", fewPhotos:"{w} کو آپ کی جگہ اور کام نظر نہیں آتا",
+    noReplies:"نیا {w} سمجھتا ہے کہ آپ کو پروا نہیں", stale:"لگتا ہے کاروبار چل نہیں رہا", recentBadReview:"نیا {w} سب سے پہلے یہی ریویو دیکھتا ہے",
+    wrongCat:"اس کام کی سرچ میں گوگل آپ کو کم دکھاتا ہے", noCat:"اس کام کی سرچ میں گوگل آپ کو کم دکھاتا ہے", catMismatch:"اس کام کی سرچ میں گوگل آپ کو کم دکھاتا ہے",
+    siteParked:"لنک دبانے والا {w} آپ تک نہیں پہنچتا", siteBroken:"لنک دبانے والا {w} آپ تک نہیں پہنچتا", noWebsite:"{w} کو آپ کے کام کی پوری تفصیل نہیں ملتی", noPosts:"پروفائل پرانی اور خاموش لگتی ہے" },
+  ar: { unclaimed:"ما تقدرون تردّون على التقييمات، ولا تعدّلون رقمكم أو أوقاتكم، ولا تضيفون صوركم بأنفسكم",
+    reviews0:"{w} عادةً يترك المحل اللي ما عنده تقييمات ويروح لغيره", reviews10:"{w} عادةً يتصل أول بصاحب التقييمات الأكثر", reviews20:"{w} عادةً يتصل أول بصاحب التقييمات الأكثر",
+    noRating:"{w} ما يعرف مستوى شغلكم", ratingLow:"{w} الجديد يقرر من هالنجوم", ratingMid:"اللي فوق 4.5 يبرزون أكثر في البحث",
+    noHours:"{w} ما يعرف متى أنتم فاتحين", hoursMismatch:"{w} ما يعرف متى أنتم فاتحين", h24:"اللي يجي بالليل ويلقى المحل مسكّر ممكن يكتب تقييم سيئ",
+    plusCode:"{w} الجديد ما يوصل لكم بسهولة", dupProfile:"التقييمات تتوزع و{w} يحتار", noServices:"{w} ما يعرف وش الخدمات اللي تقدمونها",
+    noPhone:"{w} ما يقدر يتصل فيكم", phoneMismatch:"{w} يتصل على رقم غلط ويروح", fewPhotos:"{w} ما يشوف المحل ولا الشغل",
+    noReplies:"{w} الجديد يحس إنكم ما تهتمون", stale:"يبان إن النشاط متوقف", recentBadReview:"{w} الجديد أول شي يشوفه هالتقييم",
+    wrongCat:"قوقل يطلّعكم أقل في بحث هالخدمة", noCat:"قوقل يطلّعكم أقل في بحث هالخدمة", catMismatch:"قوقل يطلّعكم أقل في بحث هالخدمة",
+    siteParked:"اللي يضغط الرابط ما يوصل لكم", siteBroken:"اللي يضغط الرابط ما يوصل لكم", noWebsite:"{w} ما يلقى تفاصيل شغلكم كاملة", noPosts:"الملف يبان قديم وساكت" },
+  en: { unclaimed:"You can't reply to reviews, fix your number or hours, or add your own photos.",
+    reviews0:"{w} usually skip a business with no reviews and call the next one.", reviews10:"{w} usually call the business with more reviews first.", reviews20:"{w} usually call the business with more reviews first.",
+    noHours:"{w} can't tell when you are open.", hoursMismatch:"{w} can't tell when you are open.", h24:"Someone who comes at night and finds you closed may leave a bad review.",
+    plusCode:"New {w} can't find you easily.", dupProfile:"Your reviews are split and {w} get confused.", noServices:"{w} can't see what you offer.",
+    noReplies:"New {w} feel you don't care.", fewPhotos:"{w} can't see your place or your work.", noPhone:"{w} can't call you.", recentBadReview:"It is the first thing new {w} read." }
+};
+function lossOf(k, L, lang){
+  var d = LOSS[lang] || {}, n = L.reviews || 0;
+  var t = (k === "reviews10" && n === 0 && d.reviews0) ? d.reviews0 : d[k];
+  if(!t) return "";
+  var w = whoWord(L, lang);
+  if(lang === "en" && /^\{w\}/.test(t)) w = w.charAt(0).toUpperCase() + w.slice(1);
+  return t.replace(/\{w\}/g, w);
+}
+var RTITLE = {
+  ur: { unclaimed:"پروفائل ابھی آپ کے نام پر کلیم نہیں ہوئی", reviews0:"ایک بھی ریویو نہیں", plusCode:"پتے میں گلی یا سڑک کا نام نہیں، صرف ایک کوڈ ہے",
+        dupProfile:"اسی نمبر سے گوگل پر ایک اور پروفائل بھی بنی ہے", h24:"گوگل پر \"24 گھنٹے کھلا\" لکھا ہے، اگر یہ درست نہیں", noServices:"پروفائل پر کوئی سروس نہیں لکھی" },
+  ar: { unclaimed:"الملف التجاري غير موثّق باسمكم", reviews0:"ما فيه ولا تقييم واحد", plusCode:"العنوان فيه رمز فقط، بدون اسم شارع أو حي",
+        dupProfile:"فيه ملف تجاري ثاني على نفس الرقم", h24:"مكتوب في قوقل \"مفتوح 24 ساعة\"، إذا هذا غير صحيح", noServices:"ما فيه أي خدمة مكتوبة في الملف" },
+  en: { plusCode:"Your address shows only a code, no street or area.", dupProfile:"A second Google profile uses your phone number.",
+        h24:"Google says you are open 24 hours. If that is not true, fix it.", noServices:"No services are listed on your profile." }
+};
+function rTitle(k, L, lang, DICT, used){
+  var d = RTITLE[lang] || {};
+  if(k === "reviews10" && (L.reviews || 0) === 0 && d.reviews0) return d.reviews0;
+  if(d[k]) return d[k];
+  if(lang === "en") return lineFor(k, L, used);
+  return DICT[k] ? DICT[k][0] : CHECKS[k][2];
+}
 function drawReport(ctx, L, W, lang){
   var ar = lang !== "en", t = RT[lang], P = 60, y = 0, DICT = lang === "ur" ? URR : AR;   // "ar" below means right-to-left (Arabic or Urdu)
   var F = ar ? '"Noto Naskh Arabic", "Inter", sans-serif' : '"Inter", system-ui, sans-serif';
@@ -3388,7 +3448,7 @@ function drawReport(ctx, L, W, lang){
   function Cc(cx, cy, r, color){ ctx.fillStyle = color; ctx.beginPath(); ctx.arc(X(cx), cy, r, 0, Math.PI*2); ctx.fill(); }
   function centered(txt, size, weight, color, cx, cy){ font(size, weight); ctx.fillStyle = color; ctx.textAlign = "center"; ctx.fillText(txt, X(cx), cy); }
 
-  var issues = mailIssues(L), sc = scoreOf(L), urg = issues.filter(function(k){ return URGENT.indexOf(k) >= 0; });
+  var issues = reportIssues(L), sc = scoreOf(L), urg = issues.filter(function(k){ return URGENT.indexOf(k) >= 0; });
 
   /* header */
   R(0, 0, W, 210, blue);
@@ -3457,7 +3517,7 @@ function drawReport(ctx, L, W, lang){
   issues.forEach(function(k){ groups[URGENT.indexOf(k) >= 0 ? 0 : (CHECKS[k][0] >= 12 ? 1 : 2)].push(k); });
   var shown = 0, used = {}, num = 0, gcol = [RED, AMB, SKY];
   groups.forEach(function(gk, gi){
-    gk = gk.slice(0, Math.max(0, 7 - shown)); if(!gk.length) return; shown += gk.length;
+    gk = gk.slice(0, Math.max(0, 5 - shown)); if(!gk.length) return; shown += gk.length;
     y += 24;
     R(P, y + 4, 12, 34, gcol[gi], 6);
     T(t.g[gi], 30, 700, gcol[gi], P + 26, W - 2*P - 26);
@@ -3466,8 +3526,10 @@ function drawReport(ctx, L, W, lang){
       var top = y;
       Cc(P + 24, top + 30, 22, gcol[gi]);
       centered(String(num), 22, 700, "#ffffff", P + 24, top + 38);
-      if(ar){ T(DICT[k] ? DICT[k][0] : CHECKS[k][2], 27, 700, ink, P + 64, W - 2*P - 64); T(DICT[k] ? "← " + DICT[k][1] : "", 24, 400, muted, P + 64, W - 2*P - 64); }
-      else { T(lineFor(k, L, used), 27, 700, ink, P + 64, W - 2*P - 64); T("→ " + CHECKS[k][3], 24, 400, muted, P + 64, W - 2*P - 64); }
+      var ls = lossOf(k, L, lang), fx = ar ? (DICT[k] ? DICT[k][1] : "") : (CHECKS[k][3] || "");
+      var sub = ls ? (lang === "ur" ? "نقصان: " : lang === "ar" ? "الخسارة: " : "Cost: ") + ls : fx;
+      T(rTitle(k, L, lang, DICT, used), 27, 700, ink, P + 64, W - 2*P - 64);
+      if(sub) T((ar ? "← " : "→ ") + sub, 24, 400, ls ? "#b42318" : muted, P + 64, W - 2*P - 64);
     });
   });
   var more = issues.length - shown;
@@ -3479,7 +3541,6 @@ function drawReport(ctx, L, W, lang){
   T(t.next, 32, 700, blue, P + 32, W - 2*P - 64);
   y += 4;
   T(t.cta, 26, 400, ink, P + 32, W - 2*P - 64);
-  if(!L.website || (L.issues||[]).indexOf("fbAsSite") >= 0){ y += 8; T(t.site, 26, 700, GRN, P + 32, W - 2*P - 64); }   // offered only to businesses without a real website
   var em = ($("myEmail").value||"").trim(), wa = ($("myWA").value||"").trim();
   y += 10;
   var contact = [em, wa ? "WhatsApp " + wa : "", "asifali549.github.io/mappeak-local"].filter(Boolean);
@@ -3885,6 +3946,8 @@ function mergeLeads(a, b, seenV){
     var W = (+O.ut || 0) > (+L.ut || 0) ? O : L;   // what you did last (sent, undo, yes/no answers) wins on both devices
     if(W === L && !(+L.ut) && !(+O.ut) && O.sent && !L.sent){ L.sent = true; L.sentAt = O.sentAt; }   // old data without times: never lose a "sent" mark
     if(W === O){ CHECK_FIELDS.forEach(function(k){ if(O[k] === undefined && L[k] !== undefined) O[k] = L[k]; }); }
+    var Lo = W === L ? O : L;   // 1 Jan (owner found): a hand answer (claim button yes/no...) given on one device was lost when the other copy won
+    if(Lo.manual && typeof Lo.manual === "object"){ W.manual = W.manual && typeof W.manual === "object" ? W.manual : {}; Object.keys(Lo.manual).forEach(function(k){ if(W.manual[k] == null) W.manual[k] = Lo.manual[k]; }); }
     return W;
   });
   pn.leads.forEach(function(L){ ids[L.id] = 1; if(oldNo[L.id] && (!L.no || oldNo[L.id] < L.no)) L.no = oldNo[L.id]; });   // one business, one number on both devices
