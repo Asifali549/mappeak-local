@@ -1325,7 +1325,7 @@ function render(keepOrder){
           (langOf(L.country) !== "en" ? '<a class="btn2 btn-sm" style="text-decoration:none;border-radius:10px" target="_blank" rel="noopener" href="'+esc(trUrl(emailFor(L), langOf(L.country)))+'">'+WORLD[L.country][3]+' میں ترجمہ</a>' : '')+
           '<button class="btn2 btn-sm" data-a="report">رپورٹ کاپی کریں</button>')+
       '<button class="btn2 btn-sm" data-a="img">تصویری رپورٹ</button>'+
-      (reviewUrl(L) ? '<button class="btn2 btn-sm" data-a="qr">ریویو کیو آر کارڈ</button>' : '')+
+      (reviewUrl(L) || /^imp_/.test(L.id || "") ? '<button class="btn2 btn-sm" data-a="qr">ریویو کیو آر کارڈ</button>' : '')+
       (L.bad && L.bad.length ? '<button class="btn2 btn-sm" data-a="bad">برا ریویو جانچیں</button>' : '')+
       '<button class="btn2 btn-sm" data-a="sent">'+(isWA(L.country) ? "پیغام بھیج دیا" : "ای میل بھیج دی")+'</button>'+
       '<button class="btn2 btn-sm" data-a="skip">چھوڑ دیں</button></div></div>';
@@ -1344,7 +1344,7 @@ function render(keepOrder){
     var abt = d.querySelector('[data-a="arab"]'); if(abt) abt.onclick = function(){ copy(arMsg(L)); };
     var pkb = d.querySelector('[data-a="pken"]'); if(pkb) pkb.onclick = function(){ copy(aeMsg(L)); L.exp = "en"; autoSent(L, "پیغام"); setFollowExp(L, "en"); };
     d.querySelector('[data-a="img"]').onclick = function(){ showReportImage(L); };
-    var qb = d.querySelector('[data-a="qr"]'); if(qb) qb.onclick = function(){ showQrCard(L); };
+    var qb = d.querySelector('[data-a="qr"]'); if(qb) qb.onclick = function(){ if(reviewUrl(L) && !/^imp_/.test(L.id || "")) showQrCard(L); else qrFor({ id: L.id, gid: L.gid, name: L.name, town: townOfLead(L), country: L.country, phone: L.phone, intl: L.intl, urd: L.urd }, L, curFollow ? curFollow({ id: L.id }) : null); };
     var bdb = d.querySelector('[data-a="bad"]'); if(bdb) bdb.onclick = function(){ showBadReviews(L, L.bad); };
     d.querySelector('[data-a="sent"]').onclick = function(){ if(L.sent) return; markSent(L); render(true); toast("نشان لگ گیا، یہ دوبارہ تلاش میں نہیں آئے گا"); };
     d.querySelector('[data-a="skip"]').onclick = function(){ if(confirm("اس کاروبار کو فہرست سے ہٹا دیں؟")){ addSeen(L.id); removeLead(L.id); toast("ہٹا دیا"); } };
@@ -2677,7 +2677,7 @@ function remindAt(f){
   return d.getTime();
 }
 /* 17 Nov (owner asked): open the business on Google Maps and make its review QR card right from a client card, with no new search */
-function fuPlaceId(f){ return f && !f.manual && !/^(m|imp)_/.test(f.id || "") && /^[A-Za-z0-9_-]{10,}$/.test(f.id || "") ? f.id : ""; }   // 2 Jan: a pasted card's "imp_" id is not a Google place id (the QR link gave 404)
+function fuPlaceId(f){ if(!f || f.manual) return ""; var L = /^imp_/.test(f.id || "") ? curLead({ id: f.id }) : null; return realId(f) || realId(L); }   // 2 Jan: a pasted card's "imp_" id is not a Google place id (the QR link gave 404)
 function nameMapsUrl(n, town){ var q = [n, town].filter(Boolean).join(" ").trim(); return q ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q) : ""; }
 function fuMapsUrl(f){
   var m = safeUrl(f.maps); if(m && /^https:\/\/(www\.)?(google\.[a-z.]+\/maps|maps\.google\.[a-z.]+|maps\.app\.goo\.gl)\//i.test(m)) return m;
@@ -2787,12 +2787,16 @@ function weekNums(){
 function fuExtras(f){
   var mu = fuMapsUrl(f);
   return expSelect(f) + (mu ? '<a class="btn2 btn-sm" data-a="fmaps" style="text-decoration:none;border-radius:10px" target="_blank" rel="noopener" href="' + esc(mu) + '">گوگل میپس پر کھولیں</a>' : '') +
-    (fuPlaceId(f) ? '<button class="btn2 btn-sm" data-a="fqr">ریویو کیو آر کارڈ</button>' : '') +
+    (fuPlaceId(f) || /^imp_/.test(f.id || "") ? '<button class="btn2 btn-sm" data-a="fqr">ریویو کیو آر کارڈ</button>' : '') +
     (f.manual || /^m_/.test(f.id || "") ? '' : '<button class="btn2 btn-sm" data-a="frep">تصویری رپورٹ</button>');
 }
 function fuWireExtras(d, f){
   var es = d.querySelector('[data-a="exp"]'); if(es) es.onchange = function(){ var c = curFollow ? (curFollow(f) || f) : f; c.exp = es.value || undefined; f.exp = c.exp; c.la = c.la || Date.now(); saveFollow(); renderFollow(); toast("تجربہ لکھ دیا"); };
-  var b = d.querySelector('[data-a="fqr"]'); if(b) b.onclick = function(){ showQrCard({ id: fuPlaceId(f), name: f.n, country: f.c, urd: !!f.urd }); };
+  var b = d.querySelector('[data-a="fqr"]'); if(b) b.onclick = function(){
+    var id = fuPlaceId(f); if(id){ showQrCard({ id: id, name: f.n, country: f.c, urd: !!f.urd }); return; }
+    var L = curLead({ id: f.id });
+    qrFor({ id: f.id, name: f.n || (L && L.name), town: f.town || (L && townOfLead(L)), country: f.c, phone: f.phone || (L && L.phone), intl: L && L.intl, urd: !!f.urd }, L, f);
+  };
   var r = d.querySelector('[data-a="frep"]'); if(r) r.onclick = function(){   // 2 Jan (owner asked): the picture report right from a client card, no search
     var L = curLead({ id: f.id });
     if(L) showReportImage(L); else toast("یہ کاروبار سیو کی ہوئی لسٹ میں نہیں ملا۔ نام سے سرچ کر کے رپورٹ بنائیں۔");
@@ -3654,7 +3658,42 @@ var QR = (function(){
   }
   return { encode: encode };
 })();
-function reviewUrl(L){ return !/^(m|imp)_/.test(L.id || "") && /^[A-Za-z0-9_-]{10,}$/.test(L.id || "") ? "https://search.google.com/local/writereview?placeid=" + L.id : ""; }
+function realId(o){ if(!o) return ""; if(!/^(m|imp)_/.test(o.id || "") && /^[A-Za-z0-9_-]{10,}$/.test(o.id || "")) return o.id; return /^(?!(m|imp)_)[A-Za-z0-9_-]{10,}$/.test(o.gid || "") ? o.gid : ""; }
+function reviewUrl(L){ var id = realId(L); return id ? "https://search.google.com/local/writereview?placeid=" + id : ""; }
+/* 2 Jan 2027 (owner asked): a pasted card has no Google place id, so the QR card looks it up once (name + town, the phone must match when known),
+   asks "is this the business?", and keeps it as gid on the lead and the client card. Only id, name and address are asked for. */
+function last9(p){ var d = String(p || "").replace(/\D/g, ""); return d.length >= 9 ? d.slice(-9) : ""; }
+async function lookupGid(o){
+  var have = realId(o); if(have) return have;
+  var key = ($("apiKey").value||"").trim();
+  if(!key){ $("setBox").open = true; toast("پہلے Settings میں Google Key لکھ کر Save کریں"); return ""; }
+  var q = [o.name, o.town].filter(Boolean).join(" ").trim(); if(!q) return "";
+  var body = { textQuery: q, pageSize: 5, languageCode: "en" }; if(/^[A-Z]{2}$/.test(o.country || "")) body.regionCode = o.country;
+  toast("گوگل پر یہ کاروبار ڈھونڈ رہا ہوں...");
+  var data = null;
+  try{
+    var res = await fetch("https://places.googleapis.com/v1/places:searchText", { method:"POST",
+      headers:{ "Content-Type":"application/json", "X-Goog-Api-Key":key, "X-Goog-FieldMask":"places.id,places.displayName,places.formattedAddress,places.nationalPhoneNumber,places.internationalPhoneNumber" },
+      body: JSON.stringify(body) });
+    try{ data = await res.json(); }catch(e){}
+    if(!res.ok){ toast(apiError(res.status, data)); return ""; }
+  }catch(e){ toast("انٹرنیٹ یا گوگل سے رابطہ نہیں ہو سکا"); return ""; }
+  var list = ((data && data.places) || []).filter(function(pl){ return pl && /^[A-Za-z0-9_-]{10,}$/.test(pl.id || ""); });
+  var ph = last9(o.phone || o.intl), pick = null;
+  if(ph) pick = list.filter(function(pl){ return last9(pl.nationalPhoneNumber) === ph || last9(pl.internationalPhoneNumber) === ph; })[0] || null;
+  if(!pick && !ph) pick = list[0] || null;
+  if(!pick){ toast("گوگل پر یہی کاروبار نہیں ملا (نام یا نمبر نہیں ملا)۔ گوگل میپس پر کھول کر دیکھ لیں۔"); return ""; }
+  var nm = (pick.displayName && pick.displayName.text) || "", ad = pick.formattedAddress || "";
+  if(!confirm("کیا یہی کاروبار ہے؟\n\n" + nm + "\n" + ad)) return "";
+  return pick.id;
+}
+async function qrFor(o, L, f){   // o: {id,name,town,country,phone,urd}; keeps the found id on the lead and the client card
+  var gid = await lookupGid(o); if(!gid) return;
+  if(L && gid !== L.id){ L.gid = gid; saveLeads(); }
+  if(f && gid !== f.id){ var c = curFollow ? (curFollow(f) || f) : f; c.gid = gid; f.gid = gid; saveFollow(); }
+  renderFollow();   // the Maps button now opens the exact place
+  showQrCard({ id: gid, name: o.name, country: o.country, urd: !!o.urd });
+}
 function qrCardCanvas(L){
   var url = reviewUrl(L); if(!url) return null;
   var M = QR.encode(url), n = M.length, W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H;
@@ -3954,6 +3993,7 @@ function mergeLeads(a, b, seenV){
     if(W === O){ CHECK_FIELDS.forEach(function(k){ if(O[k] === undefined && L[k] !== undefined) O[k] = L[k]; }); }
     var Lo = W === L ? O : L;   // 1 Jan (owner found): a hand answer (claim button yes/no...) given on one device was lost when the other copy won
     if(Lo.manual && typeof Lo.manual === "object"){ W.manual = W.manual && typeof W.manual === "object" ? W.manual : {}; Object.keys(Lo.manual).forEach(function(k){ if(W.manual[k] == null) W.manual[k] = Lo.manual[k]; }); }
+    if(!W.gid && Lo.gid) W.gid = Lo.gid;   // 2 Jan: the looked-up Google id of a pasted lead
     return W;
   });
   pn.leads.forEach(function(L){ ids[L.id] = 1; if(oldNo[L.id] && (!L.no || oldNo[L.id] < L.no)) L.no = oldNo[L.id]; });   // one business, one number on both devices

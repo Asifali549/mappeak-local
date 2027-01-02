@@ -35,10 +35,10 @@ const { chromium } = require('playwright');
   await card('Made Up Gone Clinic').locator('[data-a="frep"]').evaluate(e => e.click()); await p.waitForTimeout(500);
   ok('F4 a business no longer in the saved list: a clear message, no broken report', (await p.locator('.ov img').count()) === 0 && /سیو کی ہوئی لسٹ میں نہیں ملا/.test(await p.locator('body').innerText()));
   const mh = await card('Made Up Pasted Clinic').locator('[data-a="fmaps"]').getAttribute('href').catch(() => '');
-  ok('F5 a pasted card: no QR button (no Google place id), Maps opens a name search', (await card('Made Up Pasted Clinic').locator('[data-a="fqr"]').count()) === 0 && mh === 'https://www.google.com/maps/search/?api=1&query=Made%20Up%20Pasted%20Clinic%20Test%20Town', mh);
+  ok('F5 a pasted card: Maps opens a name search until its Google id is known', mh === 'https://www.google.com/maps/search/?api=1&query=Made%20Up%20Pasted%20Clinic%20Test%20Town', mh);
   await p.evaluate(() => { const u = document.getElementById('urgentOnly'); if (u && u.checked) u.click(); });
   await p.selectOption('#country', 'PK'); await p.fill('#leadFind', '12'); await p.waitForTimeout(500);
-  ok('F6 the pasted lead card has no QR button either', (await p.locator('#results .lead').filter({ hasText: 'Made Up Pasted Clinic' }).count()) === 1 && (await p.locator('#results .lead').filter({ hasText: 'Made Up Pasted Clinic' }).locator('[data-a="qr"]').count()) === 0);
+  ok('F6 the pasted lead card and client card both offer the QR card', (await p.locator('#results .lead').filter({ hasText: 'Made Up Pasted Clinic' }).locator('[data-a="qr"]').count()) === 1 && (await card('Made Up Pasted Clinic').locator('[data-a="fqr"]').count()) === 1);
   // F7: the Sync cut keeps a lead with an open client card even when 300 newer leads arrive
   const SYNC = 'https://script.google.com/macros/s/TEST/exec';
   const many = []; for (let i = 0; i < 305; i++) many.push({ id: 'ChIJMadeUpMany' + String(i).padStart(3, '0'), no: 100 + i, name: 'Made Up Many ' + i, address: 'X', reviews: 1, rating: 4, issues: [], manual: {}, country: 'PK' });
