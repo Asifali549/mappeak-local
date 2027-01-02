@@ -132,3 +132,10 @@ Last updated: 26 December 2026 (Pakistan time). Older sections below are history
 - #3393 Jeddah: manager's deputy messaged 29 Dec; waiting.
 - Gmail: only a forum notification (Diamond PE thread, no action). Forum still paused to 5 Jan.
 - 1 Jan: #5323 New city dental care (Rajanpur, English first message) replied "G bhej dain" after the reminder. Picture report updated (owner asked): loss line per problem, patients for clinics, photos in the unclaimed line (report + first message), plus-code/duplicate shown, max 5, no website upsell; Sync keeps hand answers from both devices. Suite 550/550.
+
+## 2 Jan 2027 (morning run)
+- #1207 Azeem Surgical Hospital AGREED (1 Jan 8 PM): merge both profiles, 5,000 PKR after work, gave hospital Gmail. Main #1207 is claimed (4.2/10, 24h, no services); duplicate #1219 unclaimed (5/1, no phone/hours). Doctor's Maps shows a different account (x-ray centre) with no "Your Business Profile": next, switch to the hospital Gmail; if still absent, Request access on #1207.
+- #5329 Al Raheem Medical & Dental (Rajanpur, English first msg) replied "Bhej dain" after reminder: send report + QR card (needs name search, pasted lead has no place id) + 5,000 PKR offer.
+- #5323 New city dental: report + offer sent 1 Jan. #5324 Prime Dental: no (closed).
+- Rajanpur reminders: 10 sent 1 Jan, 7 left for 2 Jan evening.
+- Gmail: only Etsy notices ($1 listing fee paid, weekly stats). Forum paused to 5 Jan.
