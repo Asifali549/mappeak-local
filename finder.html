@@ -2677,11 +2677,13 @@ function remindAt(f){
   return d.getTime();
 }
 /* 17 Nov (owner asked): open the business on Google Maps and make its review QR card right from a client card, with no new search */
-function fuPlaceId(f){ return f && !f.manual && !/^m_/.test(f.id || "") && /^[A-Za-z0-9_-]{10,}$/.test(f.id || "") ? f.id : ""; }
+function fuPlaceId(f){ return f && !f.manual && !/^(m|imp)_/.test(f.id || "") && /^[A-Za-z0-9_-]{10,}$/.test(f.id || "") ? f.id : ""; }   // 2 Jan: a pasted card's "imp_" id is not a Google place id (the QR link gave 404)
+function nameMapsUrl(n, town){ var q = [n, town].filter(Boolean).join(" ").trim(); return q ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q) : ""; }
 function fuMapsUrl(f){
   var m = safeUrl(f.maps); if(m && /^https:\/\/(www\.)?(google\.[a-z.]+\/maps|maps\.google\.[a-z.]+|maps\.app\.goo\.gl)\//i.test(m)) return m;
   var id = fuPlaceId(f); if(id) return "https://www.google.com/maps/place/?q=place_id:" + id;
-  var l = safeUrl(f.link); return l && /^https:\/\/(www\.)?(google\.[a-z.]+\/maps|maps\.google\.[a-z.]+|maps\.app\.goo\.gl)\//i.test(l) ? l : "";
+  var l = safeUrl(f.link); if(l && /^https:\/\/(www\.)?(google\.[a-z.]+\/maps|maps\.google\.[a-z.]+|maps\.app\.goo\.gl)\//i.test(l)) return l;
+  return /^imp_/.test(f.id || "") ? nameMapsUrl(f.n, f.town || f.city) : "";
 }
 /* 26 Dec (owner asked): the job checklist inside a client's card (same steps as the "کلائنٹ کے کام کی فہرست" doc),
    and a before/after picture for proof. Ticks are saved per card (f.chk: step -> time). */
@@ -2785,11 +2787,16 @@ function weekNums(){
 function fuExtras(f){
   var mu = fuMapsUrl(f);
   return expSelect(f) + (mu ? '<a class="btn2 btn-sm" data-a="fmaps" style="text-decoration:none;border-radius:10px" target="_blank" rel="noopener" href="' + esc(mu) + '">گوگل میپس پر کھولیں</a>' : '') +
-    (fuPlaceId(f) ? '<button class="btn2 btn-sm" data-a="fqr">ریویو کیو آر کارڈ</button>' : '');
+    (fuPlaceId(f) ? '<button class="btn2 btn-sm" data-a="fqr">ریویو کیو آر کارڈ</button>' : '') +
+    (f.manual || /^m_/.test(f.id || "") ? '' : '<button class="btn2 btn-sm" data-a="frep">تصویری رپورٹ</button>');
 }
 function fuWireExtras(d, f){
   var es = d.querySelector('[data-a="exp"]'); if(es) es.onchange = function(){ var c = curFollow ? (curFollow(f) || f) : f; c.exp = es.value || undefined; f.exp = c.exp; c.la = c.la || Date.now(); saveFollow(); renderFollow(); toast("تجربہ لکھ دیا"); };
   var b = d.querySelector('[data-a="fqr"]'); if(b) b.onclick = function(){ showQrCard({ id: fuPlaceId(f), name: f.n, country: f.c, urd: !!f.urd }); };
+  var r = d.querySelector('[data-a="frep"]'); if(r) r.onclick = function(){   // 2 Jan (owner asked): the picture report right from a client card, no search
+    var L = curLead({ id: f.id });
+    if(L) showReportImage(L); else toast("یہ کاروبار سیو کی ہوئی لسٹ میں نہیں ملا۔ نام سے سرچ کر کے رپورٹ بنائیں۔");
+  };
 }
 /* 15 Nov (owner asked): one search box for the Reminder list and Client Follow-up: name, phone in any format, email, note */
 var fuQ = "";
@@ -3647,7 +3654,7 @@ var QR = (function(){
   }
   return { encode: encode };
 })();
-function reviewUrl(L){ return /^[A-Za-z0-9_-]{10,}$/.test(L.id || "") ? "https://search.google.com/local/writereview?placeid=" + L.id : ""; }
+function reviewUrl(L){ return !/^(m|imp)_/.test(L.id || "") && /^[A-Za-z0-9_-]{10,}$/.test(L.id || "") ? "https://search.google.com/local/writereview?placeid=" + L.id : ""; }
 function qrCardCanvas(L){
   var url = reviewUrl(L); if(!url) return null;
   var M = QR.encode(url), n = M.length, W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H;
@@ -3953,6 +3960,7 @@ function mergeLeads(a, b, seenV){
   po.leads.forEach(function(L){ if(L && L.id && !ids[L.id] && (L.sent || seen.indexOf(L.id) < 0)){ pn.leads.push(L); ids[L.id] = 1; } });
   if(pn.leads.length > 300){   // 26 Dec (bug, owner found): keep the 300 newest by number. The list is saved sorted best first, so "the last 300" cut the best new leads (pasted cards vanished after the Sync)
     var keep = {}; pn.leads.slice().sort(function(x, y){ return (+y.no || 1e12) - (+x.no || 1e12); }).slice(0, 300).forEach(function(L){ keep[L.id] = 1; });
+    (follows || []).forEach(function(f){ if(f && f.id && f.state !== "lost") keep[f.id] = 1; });   // 2 Jan: a lead with an open client card is never dropped (its report and QR are made from it)
     pn.leads = pn.leads.filter(function(L){ return keep[L.id]; });
   }
   pn.noMax = Math.max(+pn.noMax || 0, +po.noMax || 0);   // the highest number either device gave out
